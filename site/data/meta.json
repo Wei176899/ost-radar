@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-28 11:53",
- "seconds": 1498,
+ "generated": "2026-11-29 10:38",
+ "seconds": 410,
  "total": 9554,
  "news": 256,
  "sources": [
@@ -10,8 +10,8 @@
    "type": "書店電商",
    "home": "https://www.books.com.tw/",
    "count": 289,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 2,
+   "down": ""
   },
   {
    "key": "eslite",
@@ -127,25 +127,25 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 0,
+   "down": ""
   }
  ],
  "status": {
-  "預購": 311,
-  "現貨": 4849,
+  "預購": 337,
+  "現貨": 4851,
   "可訂購": 553,
-  "待確認": 1354,
+  "待確認": 1326,
   "缺貨": 2487
  },
- "stale": 1781,
+ "stale": 1464,
  "formats": {
   "vinyl": 7033,
   "7inch": 168,
   "cd": 2043,
   "cassette": 310
  },
- "verified": 8121,
+ "verified": 8149,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
