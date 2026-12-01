@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-01 22:52",
- "seconds": 1348,
- "total": 9564,
+ "generated": "2026-12-01 23:19",
+ "seconds": 457,
+ "total": 8100,
  "news": 254,
  "sources": [
   {
@@ -30,24 +30,6 @@
    "count": 264,
    "errors": 0,
    "down": ""
-  },
-  {
-   "key": "candlelight",
-   "name": "燭光唱片",
-   "type": "唱片行",
-   "home": "https://www.candlelightrecords.tw/",
-   "count": 668,
-   "errors": 0,
-   "down": "本次未取得資料"
-  },
-  {
-   "key": "shs",
-   "name": "山海山唱片行",
-   "type": "唱片行",
-   "home": "https://www.shsmusic.tw/",
-   "count": 796,
-   "errors": 0,
-   "down": "本次未取得資料"
   },
   {
    "key": "ccr",
@@ -135,17 +117,17 @@
   "預購": 340,
   "現貨": 4840,
   "可訂購": 551,
-  "待確認": 1326,
-  "缺貨": 2507
+  "待確認": 365,
+  "缺貨": 2004
  },
- "stale": 1464,
+ "stale": 0,
  "formats": {
-  "vinyl": 6983,
-  "7inch": 165,
-  "cd": 2039,
-  "cassette": 377
+  "vinyl": 5884,
+  "7inch": 151,
+  "cd": 1695,
+  "cassette": 370
  },
- "verified": 8155,
+ "verified": 7803,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
@@ -223,6 +205,20 @@
    "name": "貝多熊唱片庫",
    "type": "唱片行",
    "home": "https://beethobear.wpcomstaging.com/",
+   "note": "僅提供連結"
+  },
+  {
+   "key": "candlelight",
+   "name": "燭光唱片",
+   "type": "唱片行",
+   "home": "https://www.candlelightrecords.tw/",
+   "note": "僅提供連結"
+  },
+  {
+   "key": "shs",
+   "name": "山海山唱片行",
+   "type": "唱片行",
+   "home": "https://www.shsmusic.tw/",
    "note": "僅提供連結"
   },
   {

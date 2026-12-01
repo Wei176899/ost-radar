@@ -666,8 +666,8 @@
     "books": true,
     "eslite": true,
     "gmusic": true,
-    "candlelight": true,
-    "shs": true,
+    "candlelight": false,
+    "shs": false,
     "ccr": true,
     "wwr": true,
     "fivemusic": true,
@@ -767,6 +767,20 @@
       "name": "貝多熊唱片庫",
       "type": "唱片行",
       "home": "https://beethobear.wpcomstaging.com/",
+      "note": "僅提供連結"
+    },
+    {
+      "key": "candlelight",
+      "name": "燭光唱片",
+      "type": "唱片行",
+      "home": "https://www.candlelightrecords.tw/",
+      "note": "僅提供連結"
+    },
+    {
+      "key": "shs",
+      "name": "山海山唱片行",
+      "type": "唱片行",
+      "home": "https://www.shsmusic.tw/",
       "note": "僅提供連結"
     },
     {

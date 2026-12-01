@@ -424,9 +424,10 @@ def main():
         log(f"沿用上次資料 {len(kept)} 筆" + ("：" + "、".join(
             f"{SOURCE_META[k]['name']}（{v}）" for k, v in down.items()) if down else ""))
     settle_status(rows, today)
-    if args.merge:  # 未執行的通路完整保留
-        rows += [r for r in prev_rows if r.get("s") not in enabled and r.get("s") in SOURCES]
-    all_keys = [k for k, v in cfg.get("sources", {}).items() if v and k in SOURCES] if args.merge else enabled
+    cfg_on = [k for k, v in cfg.get("sources", {}).items() if v and k in SOURCES]
+    if args.merge:  # 未執行的通路完整保留；設定中停用的通路（例如改為僅提供連結）不再保留
+        rows += [r for r in prev_rows if r.get("s") not in enabled and r.get("s") in cfg_on]
+    all_keys = cfg_on if args.merge else enabled
     prev_src = {x["key"]: x for x in prev_meta.get("sources", [])}
     group_offers(rows, markets={k for k, c in SOURCES.items() if c.marketplace})  # 比價分組（含沿用的舊資料）
     rows.sort(key=lambda r: r["id"])  # 固定順序：每天的 diff 只會出現實際變動的商品（網站端自行排序）

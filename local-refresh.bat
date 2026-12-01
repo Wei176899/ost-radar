@@ -7,7 +7,7 @@ set LOG=data\local-refresh.log
 echo ==== %date% %time% > %LOG%
 
 git pull -q --rebase -X theirs origin main >> %LOG% 2>&1 || goto fail
-.venv\Scripts\python -m tracker --only books,candlelight,myacg --merge --no-news >> %LOG% 2>&1 || goto fail
+.venv\Scripts\python -m tracker --only books,myacg --merge --no-news >> %LOG% 2>&1 || goto fail
 .venv\Scripts\python -c "import json; [json.load(open(f, encoding='utf-8')) for f in ('site/data/items.json', 'site/data/meta.json', 'data/state.json')]" >> %LOG% 2>&1 || goto fail
 
 git add site/data data/state.json
