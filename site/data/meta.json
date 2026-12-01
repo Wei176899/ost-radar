@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-01 07:53",
- "seconds": 369,
- "total": 9426,
- "news": 251,
+ "generated": "2026-12-01 18:53",
+ "seconds": 1484,
+ "total": 9562,
+ "news": 255,
  "sources": [
   {
    "key": "books",
@@ -10,8 +10,8 @@
    "type": "書店電商",
    "home": "https://www.books.com.tw/",
    "count": 290,
-   "errors": 2,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "eslite",
@@ -38,7 +38,7 @@
    "home": "https://www.candlelightrecords.tw/",
    "count": 668,
    "errors": 0,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "down": "本次未取得資料"
   },
   {
    "key": "shs",
@@ -54,7 +54,7 @@
    "name": "佳佳唱片行",
    "type": "唱片行",
    "home": "https://www.ccr.com.tw/",
-   "count": 463,
+   "count": 462,
    "errors": 0,
    "down": ""
   },
@@ -72,7 +72,7 @@
    "name": "五大唱片",
    "type": "唱片行",
    "home": "https://www.5music.com.tw/",
-   "count": 368,
+   "count": 369,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "THT 唱片",
    "type": "唱片行",
    "home": "https://www.thtrecords.com/",
-   "count": 733,
+   "count": 734,
    "errors": 0,
    "down": ""
   },
@@ -108,7 +108,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2177,
+   "count": 2205,
    "errors": 0,
    "down": ""
   },
@@ -117,7 +117,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1345,
+   "count": 1452,
    "errors": 0,
    "down": ""
   },
@@ -127,25 +127,25 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   }
  ],
  "status": {
-  "預購": 333,
-  "現貨": 4707,
-  "可訂購": 549,
-  "待確認": 1325,
-  "缺貨": 2512
+  "預購": 340,
+  "現貨": 4839,
+  "可訂購": 551,
+  "待確認": 1326,
+  "缺貨": 2506
  },
  "stale": 1464,
  "formats": {
-  "vinyl": 6906,
-  "7inch": 163,
-  "cd": 2053,
-  "cassette": 304
+  "vinyl": 6982,
+  "7inch": 165,
+  "cd": 2038,
+  "cassette": 377
  },
- "verified": 8024,
+ "verified": 8153,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
