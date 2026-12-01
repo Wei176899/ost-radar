@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-01 18:53",
- "seconds": 1484,
- "total": 9562,
- "news": 255,
+ "generated": "2026-12-01 22:52",
+ "seconds": 1348,
+ "total": 9564,
+ "news": 254,
  "sources": [
   {
    "key": "books",
@@ -10,8 +10,8 @@
    "type": "書店電商",
    "home": "https://www.books.com.tw/",
    "count": 290,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 2,
+   "down": ""
   },
   {
    "key": "eslite",
@@ -82,8 +82,8 @@
    "type": "唱片行",
    "home": "https://www.rottenblues.com/",
    "count": 404,
-   "errors": 0,
-   "down": ""
+   "errors": 2,
+   "down": "本次未取得資料"
   },
   {
    "key": "tht",
@@ -117,7 +117,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1452,
+   "count": 1454,
    "errors": 0,
    "down": ""
   },
@@ -127,25 +127,25 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 0,
+   "down": ""
   }
  ],
  "status": {
   "預購": 340,
-  "現貨": 4839,
+  "現貨": 4840,
   "可訂購": 551,
   "待確認": 1326,
-  "缺貨": 2506
+  "缺貨": 2507
  },
  "stale": 1464,
  "formats": {
-  "vinyl": 6982,
+  "vinyl": 6983,
   "7inch": 165,
-  "cd": 2038,
+  "cd": 2039,
   "cassette": 377
  },
- "verified": 8153,
+ "verified": 8155,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
