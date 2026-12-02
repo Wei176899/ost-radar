@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-02 20:07",
- "seconds": 433,
- "total": 8098,
- "news": 254,
+ "generated": "2026-12-03 01:27",
+ "seconds": 1484,
+ "total": 8104,
+ "news": 255,
  "sources": [
   {
    "key": "books",
@@ -10,15 +10,15 @@
    "type": "書店電商",
    "home": "https://www.books.com.tw/",
    "count": 288,
-   "errors": 2,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "eslite",
    "name": "誠品線上",
    "type": "書店電商",
    "home": "https://www.eslite.com/",
-   "count": 287,
+   "count": 288,
    "errors": 0,
    "down": ""
   },
@@ -64,15 +64,15 @@
    "type": "唱片行",
    "home": "https://www.rottenblues.com/",
    "count": 404,
-   "errors": 2,
-   "down": "本次未取得資料"
+   "errors": 0,
+   "down": ""
   },
   {
    "key": "tht",
    "name": "THT 唱片",
    "type": "唱片行",
    "home": "https://www.thtrecords.com/",
-   "count": 734,
+   "count": 735,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1397,
+   "count": 1399,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2205,
+   "count": 2208,
    "errors": 0,
    "down": ""
   },
@@ -99,7 +99,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1454,
+   "count": 1453,
    "errors": 0,
    "down": ""
   },
@@ -109,25 +109,25 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   }
  ],
  "status": {
-  "預購": 340,
-  "現貨": 4840,
-  "可訂購": 551,
+  "預購": 330,
+  "現貨": 4848,
+  "可訂購": 556,
   "待確認": 363,
-  "缺貨": 2004
+  "缺貨": 2007
  },
  "stale": 0,
  "formats": {
-  "vinyl": 5882,
+  "vinyl": 5870,
   "7inch": 151,
-  "cd": 1695,
+  "cd": 1713,
   "cassette": 370
  },
- "verified": 7803,
+ "verified": 7811,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
@@ -154,6 +154,7 @@
   "對馬戰鬼",
   "少女樂團吶喊吧",
   "尼爾",
+  "岡部啓一",
   "快打旋風",
   "惡靈古堡",
   "惡魔城",
