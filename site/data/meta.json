@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-04 05:32",
- "seconds": 1463,
- "total": 7900,
- "news": 251,
+ "generated": "2026-12-04 19:02",
+ "seconds": 1422,
+ "total": 8097,
+ "news": 254,
  "sources": [
   {
    "key": "books",
@@ -54,7 +54,7 @@
    "name": "五大唱片",
    "type": "唱片行",
    "home": "https://www.5music.com.tw/",
-   "count": 369,
+   "count": 370,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2043,
+   "count": 2195,
    "errors": 0,
    "down": ""
   },
@@ -99,7 +99,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1413,
+   "count": 1457,
    "errors": 0,
    "down": ""
   },
@@ -114,20 +114,20 @@
   }
  ],
  "status": {
-  "預購": 319,
-  "現貨": 4647,
-  "可訂購": 572,
+  "預購": 317,
+  "現貨": 4840,
+  "可訂購": 578,
   "待確認": 363,
   "缺貨": 1999
  },
  "stale": 0,
  "formats": {
-  "vinyl": 5726,
-  "7inch": 148,
-  "cd": 1668,
-  "cassette": 358
+  "vinyl": 5886,
+  "7inch": 163,
+  "cd": 1686,
+  "cassette": 362
  },
- "verified": 7604,
+ "verified": 7804,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
