@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-06 11:13",
- "seconds": 1486,
- "total": 8330,
- "news": 254,
+ "generated": "2026-12-07 11:28",
+ "seconds": 1516,
+ "total": 8106,
+ "news": 255,
  "sources": [
   {
    "key": "books",
@@ -81,7 +81,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1403,
+   "count": 1404,
    "errors": 0,
    "down": ""
   },
@@ -90,8 +90,8 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2308,
-   "errors": 1,
+   "count": 2116,
+   "errors": 0,
    "down": ""
   },
   {
@@ -99,7 +99,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1579,
+   "count": 1546,
    "errors": 0,
    "down": ""
   },
@@ -114,20 +114,20 @@
   }
  ],
  "status": {
-  "預購": 328,
-  "現貨": 5062,
-  "可訂購": 567,
-  "待確認": 365,
-  "缺貨": 2008
+  "預購": 324,
+  "現貨": 4842,
+  "可訂購": 574,
+  "待確認": 366,
+  "缺貨": 2000
  },
- "stale": 0,
+ "stale": 288,
  "formats": {
-  "vinyl": 6083,
-  "7inch": 172,
-  "cd": 1710,
-  "cassette": 365
+  "vinyl": 5898,
+  "7inch": 162,
+  "cd": 1689,
+  "cassette": 357
  },
- "verified": 8040,
+ "verified": 7813,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
