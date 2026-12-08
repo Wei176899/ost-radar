@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-07 11:28",
- "seconds": 1516,
- "total": 8106,
- "news": 255,
+ "generated": "2026-12-08 15:40",
+ "seconds": 1543,
+ "total": 8190,
+ "news": 257,
  "sources": [
   {
    "key": "books",
@@ -18,7 +18,7 @@
    "name": "誠品線上",
    "type": "書店電商",
    "home": "https://www.eslite.com/",
-   "count": 286,
+   "count": 288,
    "errors": 0,
    "down": ""
   },
@@ -63,7 +63,7 @@
    "name": "爛調唱片",
    "type": "唱片行",
    "home": "https://www.rottenblues.com/",
-   "count": 404,
+   "count": 406,
    "errors": 0,
    "down": ""
   },
@@ -72,7 +72,7 @@
    "name": "THT 唱片",
    "type": "唱片行",
    "home": "https://www.thtrecords.com/",
-   "count": 737,
+   "count": 739,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1404,
+   "count": 1407,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2116,
+   "count": 2216,
    "errors": 0,
    "down": ""
   },
@@ -99,7 +99,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1546,
+   "count": 1521,
    "errors": 0,
    "down": ""
   },
@@ -114,20 +114,20 @@
   }
  ],
  "status": {
-  "預購": 324,
-  "現貨": 4842,
-  "可訂購": 574,
+  "預購": 325,
+  "現貨": 4915,
+  "可訂購": 575,
   "待確認": 366,
-  "缺貨": 2000
+  "缺貨": 2009
  },
  "stale": 288,
  "formats": {
-  "vinyl": 5898,
-  "7inch": 162,
-  "cd": 1689,
-  "cassette": 357
+  "vinyl": 5961,
+  "7inch": 176,
+  "cd": 1686,
+  "cassette": 367
  },
- "verified": 7813,
+ "verified": 7902,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
@@ -154,7 +154,6 @@
   "對馬戰鬼",
   "少女樂團吶喊吧",
   "尼爾",
-  "岡部啓一",
   "快打旋風",
   "惡靈古堡",
   "惡魔城",
