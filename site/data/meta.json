@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-08 15:40",
- "seconds": 1543,
+ "generated": "2026-12-09 07:47",
+ "seconds": 389,
  "total": 8190,
  "news": 257,
  "sources": [
@@ -109,8 +109,8 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 0,
+   "down": ""
   }
  ],
  "status": {
