@@ -1,18 +1,9 @@
 {
- "generated": "2026-12-10 18:22",
- "seconds": 1527,
- "total": 8073,
- "news": 261,
+ "generated": "2026-12-09 21:57",
+ "seconds": 461,
+ "total": 7964,
+ "news": 260,
  "sources": [
-  {
-   "key": "books",
-   "name": "博客來",
-   "type": "書店電商",
-   "home": "https://www.books.com.tw/",
-   "count": 288,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
-  },
   {
    "key": "eslite",
    "name": "誠品線上",
@@ -109,23 +100,23 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 0,
+   "down": ""
   }
  ],
  "status": {
-  "預購": 324,
-  "現貨": 4789,
-  "可訂購": 568,
-  "待確認": 366,
-  "缺貨": 2026
+  "預購": 322,
+  "現貨": 4973,
+  "可訂購": 570,
+  "待確認": 79,
+  "缺貨": 2020
  },
- "stale": 288,
+ "stale": 0,
  "formats": {
-  "vinyl": 5830,
-  "7inch": 173,
-  "cd": 1711,
-  "cassette": 359
+  "vinyl": 5806,
+  "7inch": 172,
+  "cd": 1612,
+  "cassette": 374
  },
  "verified": 7774,
  "franchises": [
@@ -219,6 +210,13 @@
    "name": "山海山唱片行",
    "type": "唱片行",
    "home": "https://www.shsmusic.tw/",
+   "note": "僅提供連結"
+  },
+  {
+   "key": "books",
+   "name": "博客來",
+   "type": "電商",
+   "home": "https://www.books.com.tw/",
    "note": "僅提供連結"
   },
   {

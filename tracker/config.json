@@ -663,7 +663,7 @@
     }
   },
   "sources": {
-    "books": true,
+    "books": false,
     "eslite": true,
     "gmusic": true,
     "candlelight": false,
@@ -781,6 +781,13 @@
       "name": "山海山唱片行",
       "type": "唱片行",
       "home": "https://www.shsmusic.tw/",
+      "note": "僅提供連結"
+    },
+    {
+      "key": "books",
+      "name": "博客來",
+      "type": "電商",
+      "home": "https://www.books.com.tw/",
       "note": "僅提供連結"
     },
     {
