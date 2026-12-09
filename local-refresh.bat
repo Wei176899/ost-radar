@@ -12,7 +12,7 @@ git pull -q --rebase -X theirs origin main >> %LOG% 2>&1 || goto fail
 
 git add site/data data/state.json
 git diff --cached --quiet && goto done
-git commit -q -m "chore(data): local refresh %date:~0,10%" >> %LOG% 2>&1 || goto fail
+git commit -q -m "chore(data): local refresh %date:~-10%" >> %LOG% 2>&1 || goto fail
 for /l %%i in (1,1,3) do (
   git pull -q --rebase -X theirs origin main >> %LOG% 2>&1 && git push -q origin HEAD:main >> %LOG% 2>&1 && goto done
   git rebase --abort >nul 2>&1
