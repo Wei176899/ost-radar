@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-09 21:57",
- "seconds": 461,
- "total": 7964,
- "news": 260,
+ "generated": "2026-12-11 07:52",
+ "seconds": 379,
+ "total": 7966,
+ "news": 261,
  "sources": [
   {
    "key": "eslite",
    "name": "誠品線上",
    "type": "書店電商",
    "home": "https://www.eslite.com/",
-   "count": 289,
+   "count": 291,
    "errors": 0,
    "down": ""
   },
@@ -27,7 +27,7 @@
    "name": "佳佳唱片行",
    "type": "唱片行",
    "home": "https://www.ccr.com.tw/",
-   "count": 458,
+   "count": 457,
    "errors": 0,
    "down": ""
   },
@@ -54,7 +54,7 @@
    "name": "爛調唱片",
    "type": "唱片行",
    "home": "https://www.rottenblues.com/",
-   "count": 410,
+   "count": 406,
    "errors": 0,
    "down": ""
   },
@@ -63,7 +63,7 @@
    "name": "THT 唱片",
    "type": "唱片行",
    "home": "https://www.thtrecords.com/",
-   "count": 740,
+   "count": 739,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2087,
+   "count": 2230,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1521,
+   "count": 1563,
    "errors": 0,
    "down": ""
   },
@@ -105,20 +105,20 @@
   }
  ],
  "status": {
-  "預購": 322,
+  "預購": 324,
   "現貨": 4973,
-  "可訂購": 570,
+  "可訂購": 566,
   "待確認": 79,
-  "缺貨": 2020
+  "缺貨": 2024
  },
  "stale": 0,
  "formats": {
-  "vinyl": 5806,
+  "vinyl": 5826,
   "7inch": 172,
-  "cd": 1612,
-  "cassette": 374
+  "cd": 1601,
+  "cassette": 367
  },
- "verified": 7774,
+ "verified": 7956,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
