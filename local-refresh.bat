@@ -7,6 +7,8 @@ set LOG=data\local-refresh.log
 echo ==== %date% %time% > %LOG%
 
 git pull -q --rebase -X theirs origin main >> %LOG% 2>&1 || goto fail
+rem 資料一律以雲端最新版為底（本機尚未推送的提交若帶著舊資料，rebase 時不能蓋掉雲端的更新）
+git checkout origin/main -- site/data data/state.json >> %LOG% 2>&1 || goto fail
 .venv\Scripts\python -m tracker --only myacg --merge --no-news >> %LOG% 2>&1 || goto fail
 .venv\Scripts\python -c "import json; [json.load(open(f, encoding='utf-8')) for f in ('site/data/items.json', 'site/data/meta.json', 'data/state.json')]" >> %LOG% 2>&1 || goto fail
 

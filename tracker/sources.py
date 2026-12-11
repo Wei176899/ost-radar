@@ -25,6 +25,18 @@ UA = {
     "Accept-Language": "zh-TW,zh;q=0.9,ja;q=0.8,en;q=0.7",
 }
 MARKET_PRE_RE = re.compile(r"代購|代訂|日本代|空運|海運")
+MARKET_SOLD_RE = re.compile(r"售罄|已售完|已售出|完售")
+
+
+def market_fix(it):
+    """拍賣賣家常把已賣完的商品留著，標題寫「售罄」或把價格改成 99999 之類的佔位數字。"""
+    if MARKET_SOLD_RE.search(it.title):
+        it.status = OUT
+    p = it.price
+    if p and (p >= 100000 or re.fullmatch(r"(\d)\1{4,}", str(p))):
+        it.price = None
+        it.note = "標價非實際售價，請向賣家確認"
+    return it
 
 
 class SourceDown(Exception):
@@ -388,7 +400,7 @@ class Ruten(Source):
                 it.sold = to_int(d.get("SoldQty")) or None
                 if ship and ship < 1000:
                     it.note = f"下單後約 {ship} 天出貨"
-                out.append(it)
+                out.append(market_fix(it))
         return out
 
 
@@ -424,13 +436,16 @@ class Yahoo(Source):
             else:
                 status = STOCK if stock_ok else OUT
             pid = str(h.get("ec_productid"))
-            it = Item("yahoo", pid, title, h.get("ec_item_url") or f"https://tw.bid.yahoo.com/item/{pid}",
+            url = h.get("ec_item_url") or ""
+            if not url.startswith("http"):  # 同款合併的結果只給站內相對路徑（/search/auction/dedup?…）
+                url = f"https://tw.bid.yahoo.com/item/{pid}"
+            it = Item("yahoo", pid, title, url,
                       to_int(h.get("ec_buyprice") or h.get("ec_price")), status, "",
                       h.get("ec_img_uri") or h.get("ec_image") or "", seller=clean(h.get("ec_storename")))
             it.verified = True
             it.sold = to_int(h.get("ec_buy_count")) or None
             it.extra = " ".join(x.get("item", "") for x in h.get("ec_hashtags") or [])
-            out.append(it)
+            out.append(market_fix(it))
         return out
 
 
