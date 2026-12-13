@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-13 10:03",
- "seconds": 404,
- "total": 7825,
- "news": 266,
+ "generated": "2026-12-13 17:39",
+ "seconds": 1486,
+ "total": 7725,
+ "news": 265,
  "sources": [
   {
    "key": "eslite",
@@ -54,7 +54,7 @@
    "name": "爛調唱片",
    "type": "唱片行",
    "home": "https://www.rottenblues.com/",
-   "count": 412,
+   "count": 411,
    "errors": 0,
    "down": ""
   },
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1420,
+   "count": 1428,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2119,
+   "count": 2065,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1519,
+   "count": 1466,
    "errors": 0,
    "down": ""
   },
@@ -100,25 +100,25 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   }
  ],
  "status": {
-  "預購": 327,
-  "現貨": 4819,
-  "可訂購": 570,
+  "預購": 335,
+  "現貨": 4709,
+  "可訂購": 571,
   "待確認": 74,
-  "缺貨": 2035
+  "缺貨": 2036
  },
  "stale": 0,
  "formats": {
-  "vinyl": 5721,
-  "7inch": 167,
-  "cd": 1580,
-  "cassette": 357
+  "vinyl": 5620,
+  "7inch": 165,
+  "cd": 1589,
+  "cassette": 351
  },
- "verified": 7820,
+ "verified": 7719,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
