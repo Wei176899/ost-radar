@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-16 00:00",
- "seconds": 1487,
- "total": 8035,
- "news": 269,
+ "generated": "2026-12-16 17:50",
+ "seconds": 1432,
+ "total": 8052,
+ "news": 276,
  "sources": [
   {
    "key": "eslite",
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1440,
+   "count": 1446,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1461,
+   "count": 1472,
    "errors": 0,
    "down": ""
   },
@@ -105,20 +105,20 @@
   }
  ],
  "status": {
-  "預購": 365,
-  "現貨": 4979,
-  "可訂購": 560,
-  "待確認": 75,
-  "缺貨": 2056
+  "預購": 362,
+  "現貨": 4996,
+  "可訂購": 575,
+  "待確認": 77,
+  "缺貨": 2042
  },
  "stale": 0,
  "formats": {
-  "vinyl": 5852,
-  "7inch": 182,
-  "cd": 1630,
+  "vinyl": 5865,
+  "7inch": 183,
+  "cd": 1633,
   "cassette": 371
  },
- "verified": 8026,
+ "verified": 8041,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
