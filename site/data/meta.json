@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-20 09:26",
- "seconds": 59,
- "total": 8071,
- "news": 287,
+ "generated": "2026-12-22 19:57",
+ "seconds": 494,
+ "total": 8016,
+ "news": 290,
  "sources": [
   {
    "key": "eslite",
@@ -100,25 +100,25 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 0,
+   "down": ""
   }
  ],
  "status": {
-  "預購": 308,
-  "現貨": 4939,
+  "預購": 334,
+  "現貨": 4941,
   "可訂購": 593,
-  "待確認": 105,
+  "待確認": 77,
   "缺貨": 2071
  },
- "stale": 28,
+ "stale": 0,
  "formats": {
   "vinyl": 5815,
   "7inch": 172,
   "cd": 1639,
   "cassette": 390
  },
- "verified": 7982,
+ "verified": 8010,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
