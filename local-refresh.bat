@@ -6,6 +6,9 @@ cd /d "%~dp0"
 set LOG=data\local-refresh.log
 echo ==== %date% %time% > %LOG%
 
+rem 上次若中途被中斷，會留下未完成的 rebase 或未提交的資料檔，不清掉就再也 pull 不了（只還原程式產生的資料）
+git rebase --abort >nul 2>&1
+git checkout -q HEAD -- site/data data/state.json >> %LOG% 2>&1 || goto fail
 git pull -q --rebase -X theirs origin main >> %LOG% 2>&1 || goto fail
 rem 資料一律以雲端最新版為底（本機尚未推送的提交若帶著舊資料，rebase 時不能蓋掉雲端的更新）
 git checkout origin/main -- site/data data/state.json >> %LOG% 2>&1 || goto fail
