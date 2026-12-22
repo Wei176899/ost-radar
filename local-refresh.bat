@@ -1,6 +1,6 @@
 @echo off
 rem 補抓雲端（海外 IP）連不上的通路，合併到最新資料後推送；推送後 GitHub Actions 會自動重新部署網站。
-rem 建議在雲端每日更新（06:17）之後執行，例如以工作排程器每天 07:30 執行一次。
+rem 建議在雲端每日更新之後執行（排程常延遲到中午），例如以工作排程器每天 14:00 執行一次。
 chcp 65001 >nul
 cd /d "%~dp0"
 set LOG=data\local-refresh.log
