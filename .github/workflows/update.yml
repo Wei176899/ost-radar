@@ -20,22 +20,53 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-          cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install --require-hashes --only-binary=:all: -r requirements.txt
       - name: Collect data
         run: python -m tracker
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: data
+          path: |
+            site/data/items.json
+            site/data/items.csv
+            site/data/meta.json
+            site/data/news.json
+            data/state.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  # 寫入權限與第三方套件分開：這個工作不安裝任何依賴
+  commit:
+    needs: scrape
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: data
+          path: ${{ runner.temp }}/data
       - name: Commit data
         run: |
           git config user.name "ost-radar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data data/state.json
+          for f in site/data/items.json site/data/items.csv site/data/meta.json site/data/news.json data/state.json; do
+            cp "$RUNNER_TEMP/data/$f" "$f"
+          done
+          git add site/data/items.json site/data/items.csv site/data/meta.json site/data/news.json data/state.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore(data): update $(TZ=Asia/Taipei date '+%Y-%m-%d')"
           for i in 1 2 3; do
@@ -43,21 +74,16 @@ jobs:
             git rebase --abort 2>/dev/null || true
             sleep 10
           done
-          python -c "import json; [json.load(open(f, encoding='utf-8')) for f in ('site/data/items.json', 'site/data/meta.json', 'site/data/news.json', 'data/state.json')]"
+          python3 -I -c "import json; [json.load(open(f, encoding='utf-8')) for f in ('site/data/items.json', 'site/data/meta.json', 'site/data/news.json', 'data/state.json')]"
           git push
 
-  deploy:
-    needs: scrape
-    if: always() && (needs.scrape.result == 'success' || needs.scrape.result == 'skipped')
+  build:
+    needs: [scrape, commit]
+    if: ${{ !cancelled() && (needs.commit.result == 'success' || needs.scrape.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,7 +92,6 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-          cache: pip
       - name: Restore thumbnail cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -75,16 +100,57 @@ jobs:
           restore-keys: thumbs-
       - name: Build thumbnails
         run: |
-          pip install -r requirements.txt
+          pip install --require-hashes --only-binary=:all: -r requirements.txt
           python -m tracker.thumbs
       - name: Save thumbnail cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: site/img
           key: thumbs-${{ github.run_id }}
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: thumbs
+          path: site/img
+          retention-days: 1
+          overwrite: true
+
+  # 裝過套件的工作不能決定網站內容：此處只收縮圖與對照表，其餘一律取自 repo
+  package:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: thumbs
+          path: ${{ runner.temp }}/thumbs
+      - name: Add thumbnails
+        run: |
+          mkdir -p site/img
+          find "$RUNNER_TEMP/thumbs" -maxdepth 1 -type f \( -name '*.webp' -o -name map.json \) -exec cp -t site/img {} +
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
+
+  # 部署權限與第三方套件分開
+  deploy:
+    needs: package
+    if: ${{ !cancelled() && needs.package.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

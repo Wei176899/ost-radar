@@ -655,7 +655,7 @@
       ]
     },
     "坂本龍一": {
-      "kind": "composer",
+      "kind": "composer", "fallback": "other",
       "aliases": [
         "坂本龍一",
         "Ryuichi Sakamoto"
@@ -762,6 +762,15 @@
   "cosmic_crawl_budget_min": 40,
   "verify_budget_min": 15,
   "links": [
+    {"key": "vinylrecords", "name": "大韜黑膠", "type": "唱片行", "home": "https://vinylrecords.com.tw/", "note": "僅提供連結"},
+    {"key": "95music", "name": "九五樂府", "type": "唱片行", "home": "https://www.95music.com/", "note": "僅提供連結"},
+    {"key": "fortissimo", "name": "Fortissimo", "type": "唱片行", "home": "https://www.fortissimorecords.com.tw/", "note": "僅提供連結"},
+    {"key": "animate", "name": "animate 台灣", "type": "電商", "home": "https://www.animate-onlineshop.com.tw/", "note": "僅提供連結"},
+    {"key": "pchome", "name": "PChome 24h", "type": "電商", "home": "https://24h.pchome.com.tw/", "note": "僅提供連結"},
+    {"key": "cdjapan", "name": "CDJapan", "type": "海外", "home": "https://www.cdjapan.co.jp/", "note": "僅提供連結"},
+    {"key": "amazonjp", "name": "Amazon.co.jp", "type": "海外", "home": "https://www.amazon.co.jp/", "note": "僅提供連結"},
+    {"key": "yesasia", "name": "YesAsia", "type": "海外", "home": "https://www.yesasia.com/", "note": "僅提供連結"},
+    {"key": "buyee", "name": "Buyee（代購轉運）", "type": "海外", "home": "https://buyee.jp/", "note": "僅提供連結"},
     {
       "key": "beethobear",
       "name": "貝多熊唱片庫",

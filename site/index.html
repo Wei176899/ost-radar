@@ -21,10 +21,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字型非同步載入：Google Fonts 慢或連不上時，頁面先用系統字型顯示，不會整頁空白 -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" media="print" id="webfonts">
-<link rel="stylesheet" href="assets/style.css?v=24">
-<script src="assets/theme.js?v=24"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" media="print" id="webfonts">
+<link rel="stylesheet" href="assets/style.css?v=25">
+<script src="assets/theme.js?v=25"></script>
 </head>
 <body>
 <a class="skip" href="#catalog">跳到找商品</a>
@@ -62,7 +61,7 @@
       <p class="hero-lede">黑膠、CD、卡帶的預購、現貨與各家價格，一次比較。</p>
       <form class="hero-search" id="heroSearch" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="heroQ" list="frList" placeholder="例如：吉卜力、最終幻想、久石讓" aria-label="搜尋商品（作品、作曲家或條碼）" autocomplete="off" enterkeyhint="search">
+        <input type="search" id="heroQ" list="frList" placeholder="作品、作曲家、條碼" aria-label="搜尋商品（作品、作曲家或條碼）" autocomplete="off" enterkeyhint="search">
         <button class="btn primary" type="submit">搜尋</button>
       </form>
       <div class="quick" id="quick" aria-label="快速查看"></div>
@@ -72,8 +71,8 @@
         <div class="platter">
           <div class="record" id="heroRecord">
             <div class="grooves"></div>
-            <div class="label"><span class="label-count" id="heroCount">—</span><span class="label-cap">預購中</span></div>
           </div>
+          <div class="label"><span class="label-count" id="heroCount">—</span><span class="label-cap">預購中</span></div>
         </div>
         <div class="tonearm"><span></span></div>
       </div>
@@ -220,6 +219,6 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <button class="to-top" id="toTop" type="button" aria-label="回到頂端" hidden>↑</button>
 <noscript><p class="noscript">需要啟用 JavaScript 才能瀏覽商品資料。</p></noscript>
-<script src="assets/app.js?v=24" defer></script>
+<script src="assets/app.js?v=25" defer></script>
 </body>
 </html>

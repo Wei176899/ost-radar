@@ -22,6 +22,9 @@ SEVEN_RE = re.compile(r"7\s?吋|7\s?寸|7\s?(?:\"|”|″|''|inch|インチ)|\b7
 VINYL_RE = re.compile(
     r"黑膠|彩膠|膠唱片|畫膠|\bLPs?\b|\d\s?LP|LP盤|レコード|アナログ|vinyl|10\s?吋|12\s?吋|12\"|10\"|Picture Disc", re.I)
 CD_RE = re.compile(r"(?<![A-Z])CD(?![A-Z])|\dCD|SACD|UHQCD|Blu-spec|BSCD2|SHM-CD|光碟|コンパクトディスク", re.I)
+MULTI_CD_RE = re.compile(r"(?<![A-Za-z0-9])(?:[2-9]|1\d)\s?CDs?(?![A-Za-z])", re.I)
+LP_SIZE_RE = re.compile(r"LP\s?(?:size|サイズ|尺寸)[^)）】]*|黑膠尺寸", re.I)
+REAL_LP_RE = re.compile(r"(?<![A-Za-z])\d{0,2}\s?LPs?(?![A-Za-z])|vinyl|彩膠|アナログ|レコード", re.I)
 BOX_RE = re.compile(r"\bBOX\b|BOX SET|Boxset|套裝|ボックス|BOX\)", re.I)
 
 FORMAT_LABEL = {"vinyl": "黑膠 LP", "7inch": "7 吋黑膠", "cd": "CD", "cassette": "卡帶"}
@@ -34,6 +37,8 @@ def detect_format(title: str, hint: str | None = None) -> str | None:
         return "cassette"
     if hint == "cassette" and not CONSOLE_RE.search(t):
         return "cassette"
+    if MULTI_CD_RE.search(t) and not REAL_LP_RE.search(LP_SIZE_RE.sub(" ", t)):
+        return "cd"
     if SEVEN_RE.search(t):
         return "7inch"
     if VINYL_RE.search(t):
@@ -53,7 +58,7 @@ GAME_RE = re.compile(r"遊戲|電玩|游戏|ゲーム|video ?game|game soundtrac
                      r"SQUARE ENIX|CAPCOM|SEGA|ATLUS|KONAMI|Falcom|PlayStation|Xbox", re.I)
 ANIME_RE = re.compile(r"動畫|動漫|アニメ|anime|劇場版|TV動畫|電視動畫|番劇|OVA|吉卜力|Ghibli|ジブリ", re.I)
 SONG_RE = re.compile(r"主題曲|主題歌|角色歌|キャラクターソング|キャラソン|歌曲集|歌曲輯|歌曲精選|ソング|Theme Song|"
-                     r"Opening|Ending|\bOP\b|\bED\b|單曲|シングル|Single|Best Collection|ベスト", re.I)
+                     r"Opening|Ending|(?<![A-Za-z])(?:OPED|OP|ED)(?![A-Za-z])|單曲|シングル|Single|Best Collection|ベスト", re.I)
 ARRANGE_RE = re.compile(r"交響|Symphon|Orchestra|オーケストラ|管弦|鋼琴|ピアノ|Piano|爵士|Jazz|Arrange|アレンジ|Lo-?Fi|"
                         r"Acoustic|演奏會|音樂會|Concert|Live|ライブ|Cover|翻唱|八音盒|Music Box|オルゴール", re.I)
 OST_RE = re.compile(r"原聲|原聲帶|配樂|サウンドトラック|サントラ|soundtrack|O\.?S\.?T\.?|\bScore\b|劇伴|音楽集|音樂集", re.I)
@@ -64,14 +69,20 @@ MOVIE_RE = re.compile(r"電影原聲|電影配樂|電影音樂|影視原聲|Moti
                       r"電影版|電影《|電影〈|O\.?S\.?T\.? / ", re.I)
 
 
-def detect_kind(text: str, franchise_kind: str | None) -> str:
+# 品名不含「遊戲／動畫」字眼的作品；只用於分類，不放寬收錄條件
+KNOWN_GAME_RE = re.compile(r"Stellar Blade|劍星|Dark Souls|黑暗靈魂|Death Stranding|死亡擱淺|Art of Fighting|龍虎之拳|"
+                           r"Risk of Rain|黑神話", re.I)
+KNOWN_ANIME_RE = re.compile(r"ガッチャマン|科学忍者隊|王立宇宙軍|驀然回首(?!.*真人)|四畳半タイムマシン|拉撒路|\bLazarus\b", re.I)
+
+
+def detect_kind(text: str, franchise_kind: str | None, fallback: str = "anime") -> str:
     """anime / game / movie / other"""
-    if franchise_kind == "game" or GAME_RE.search(text):
+    if franchise_kind == "game" or GAME_RE.search(text) or KNOWN_GAME_RE.search(text):
         return "game"
-    if franchise_kind in ("anime", "studio") or ANIME_RE.search(text):
+    if franchise_kind in ("anime", "studio") or ANIME_RE.search(text) or KNOWN_ANIME_RE.search(text):
         return "anime"
-    if franchise_kind == "composer":
-        return "anime"
+    if franchise_kind == "composer" and not (fallback == "other" and MOVIE_RE.search(text)):
+        return fallback
     return "movie" if MOVIE_RE.search(text) else "other"
 
 
@@ -119,7 +130,10 @@ EXCLUDE_RE = re.compile(
     r"權力遊戲|冰與火之歌|Game of Thrones|Molly.s Game|"
     r"CD機|CD播放|CD Player|隨身聽|Walkman|錄音機|卡帶機|空白卡帶|空白光碟|CD盒|CD架|CD收納|光碟機|"
     r"DVD(?!.*(?:CD|LP))|藍光(?!.*(?:CD|LP))|電子書|點讀|有聲書|兒童英語|英文繪本|"
-    r"遊戲片|遊戲卡|主機|手把|Switch\s?(?:主機|遊戲)|PS[45]\s?(?:主機|遊戲)|中文版(?!.*(?:原聲|LP|黑膠))",
+    r"遊戲片|遊戲卡|主機|手把|Switch\s?(?:主機|遊戲)|PS[45]\s?(?:主機|遊戲)|中文版(?!.*(?:原聲|LP|黑膠))|"
+    r"(?<![附贈])(?:鑰匙扣|钥匙扣)(?!.{0,4}特典)|key ?chain|keyring|Finger Puppet|\bMascot\b(?! Agency)|Pin Badge|Charm (?:Set|Gacha)|Tape Charm|"
+    r"Vinyl Pouch|Index Label|Cassette Label|\bController\b|雷射影碟|鐳射(?:激光)?大碟|laser ?disc|(?<![A-Za-z])LD(?![A-Za-z])|"
+    r"車載|车载|Gorillaz",
     re.I)
 # 相關性判斷用：「遊戲」是常見中文詞（一場遊戲一場夢），需搭配音樂字眼
 ACG_STRONG_RE = re.compile(
@@ -140,6 +154,7 @@ WESTERN_RE = re.compile(
     r"KPOP|獵魔女團|Simpsons|辛普森|Shrek|史瑞克|Spider-Verse|蜘蛛人|Looney|Hanna-Barbera|"
     r"Nightmare Before|聖誕夜驚魂|Trolls|魔髮精靈|Peanuts|史努比|Snoopy|Fantastic Beasts|Harry Potter|"
     r"哈利波特|Star Wars|星際大戰|Minecraft|Hollow Knight|Stray|Syberia|Last of Us|最後生還者|"
+    r"Godzilla (?:vs\.?|x) Kong|哥吉拉大戰金剛|魔[髮發发]奇[緣缘]|降世神通|Avatar:? The Last Airbender|"
     r"小熊維尼|Winnie the Pooh|玩具總動員|Toy Story|獅子王|Lion King|小美人魚|Little Mermaid|星際寶貝|Lilo|"
     r"可可夜總會|Coco|腦筋急轉彎|Inside Out|查理布朗|Charlie Brown|芝麻街|Sesame|海綿寶寶|SpongeBob|"
     r"Grand Theft Auto|俠盜獵車|Witcher|巫師|Fallout|異塵餘生|Halo|Doom|Diablo|暗黑破壞神|Assassin|刺客教條|"
@@ -150,17 +165,19 @@ WESTERN_RE = re.compile(
 class Franchises:
     names: dict[str, re.Pattern]
     kinds: dict[str, str]
+    fallbacks: dict[str, str]
 
     @classmethod
     def from_config(cls, cfg: dict) -> "Franchises":
-        names, kinds = {}, {}
+        names, kinds, fallbacks = {}, {}, {}
         for name, d in cfg.get("franchises", {}).items():
             aliases = [a for a in d.get("aliases", []) if a.strip()]
             pat = "|".join(re.escape(a) if not re.match(r"^[A-Za-z0-9 .'-]+$", a)
                            else r"(?<![A-Za-z])" + re.escape(a) + r"(?![A-Za-z])" for a in aliases)
             names[name] = re.compile(pat, re.I)
             kinds[name] = d.get("kind", "anime")
-        return cls(names, kinds)
+            fallbacks[name] = d.get("fallback", "anime")
+        return cls(names, kinds, fallbacks)
 
     def match(self, text: str) -> str | None:
         for name, r in self.names.items():

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import hashlib
+import unicodedata
 from datetime import date, timedelta
 import re
 from collections import defaultdict
@@ -50,10 +51,21 @@ NORMAL_RE = re.compile(r"通常盤|一般版|standard", re.I)
 NUM_STRIP_RE = re.compile(r"\d+\s?(?:rpm|轉|g\b|克)|\d\s?(?:LP|CD|吋|寸|inch|\")|\b(?:19|20)\d{2}\b|\d{3,}|[A-Z]{2,}-?\d+", re.I)
 
 
+# 單一字母 I / V / X 多半不是續作編號，不收
+ROMAN = {r: str(n) for n, r in enumerate("II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI".split(), 2) if len(r) > 1}
+ROMAN_RE = re.compile(r"(?<![A-Za-z])(" + "|".join(sorted(ROMAN, key=len, reverse=True)) + r")(?![A-Za-z])", re.I)
+# 「魯邦三世」是角色名、「VI【」是賣場編號，都不是續作編號
+NOT_SEQUEL_RE = re.compile(r"(?:lupin|ルパン|魯邦)(?: the)?\s?(?:III|3(?:rd)?|三世)|VI(?=【)|(?<![A-Za-z])(?-i:Vi)$", re.I)
+# 只認明確的改編字眼；Cover、Concert、Orchestra 常出現在原聲帶品名裡
+REWORK_RE = re.compile(r"交響|組曲|Symphonic (?:Suite|Poem|Experience)|Piano|鋼琴|ピアノ|Jazz|爵士", re.I)
+SEQUEL_RE = re.compile(r"(?<![A-Za-z])Re\s?[:：]")
+
+
 def numbers(title: str) -> frozenset[str]:
     """作品編號 / 集數（例如 FF「15」、Vol.「2」、第「3」集），去掉張數、年份、型號後的 1～2 位數字。"""
-    t = NUM_STRIP_RE.sub(" ", title)
-    return frozenset(str(int(x)) for x in re.findall(r"(?<!\d)(?<!\d\.)(\d{1,2})(?!\d)(?!\.\d)", t))
+    t = NUM_STRIP_RE.sub(" ", NOT_SEQUEL_RE.sub(" ", unicodedata.normalize("NFKC", title)))
+    arabic = {str(int(x)) for x in re.findall(r"(?<!\d)(?<!\d\.)(\d{1,2})(?!\d)(?!\.\d)", t)}
+    return frozenset(arabic | {ROMAN[x.upper()] for x in ROMAN_RE.findall(t)})
 
 
 def edition_tier(title: str) -> str:
@@ -81,6 +93,10 @@ def compatible(a: dict, b: dict) -> bool:
     if a.get("fr") and b.get("fr") and a["fr"] != b["fr"]:
         return False
     if numbers(a["t"]) != numbers(b["t"]):  # 不同集數 / 續作
+        return False
+    if bool(SEQUEL_RE.search(a["t"])) != bool(SEQUEL_RE.search(b["t"])):
+        return False
+    if bool(REWORK_RE.search(a["t"])) != bool(REWORK_RE.search(b["t"])):  # 原聲帶與改編盤是不同唱片
         return False
     ta, tb = edition_tier(a["t"]), edition_tier(b["t"])
     if ta and tb and ta != tb:  # 通常盤 vs 初回限定盤

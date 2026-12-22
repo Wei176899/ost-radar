@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import news as news_mod
 from .compare import group as group_offers
-from .classify import (FORMAT_LABEL, Franchises, detect_format, detect_kind, detect_sub, detect_tags,
+from .classify import (KNOWN_ANIME_RE, FORMAT_LABEL, Franchises, detect_format, detect_kind, detect_sub, detect_tags,
                        disc_count, is_japanese, is_relevant)
 from .models import ORDER, OUT, PRE, SOURCE_META, STATUSES, STOCK, TODAY, TW, UNKNOWN, Item
 from .sources import SOURCES, Source, SourceDown
@@ -143,9 +143,12 @@ def classify(it: Item, fr: Franchises) -> bool:
         return False
     it.fmt = fmt
     it.discs = disc_count(it.title)
-    it.franchise = fr.match(it.title) or (fr.match(it.extra) if it.is_ost else None) or ""
+    # 有自己作品名的商品，描述裡提到的其他作品（同監督等）不可拿來歸類
+    from_extra = it.is_ost and not KNOWN_ANIME_RE.search(it.title)
+    it.franchise = fr.match(it.title) or (fr.match(it.extra) if from_extra else None) or ""
     text = f"{it.title} {it.extra}"
-    it.kind = detect_kind(it.title if it.franchise else text, fr.kinds.get(it.franchise))
+    it.kind = detect_kind(it.title if it.franchise else text, fr.kinds.get(it.franchise),
+                          fr.fallbacks.get(it.franchise, "anime"))
     it.sub = detect_sub(it.title)
     it.tags = detect_tags(f"{it.title} {it.note}")
     if SOURCES[it.source].marketplace and "代購" not in it.tags and it.status == PRE:

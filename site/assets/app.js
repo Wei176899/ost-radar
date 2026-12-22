@@ -101,7 +101,7 @@
       (hi && it.th && it.i ? img(it.i, it.t, "hi", { eager: true }) : "") + `</div>`;
   }
   function priceHtml(p) {
-    return p ? `<span class="price"><small>NT$</small>${fmtN(p)}</span>` : `<span class="price">—</span>`;
+    return p ? `<span class="price"><small>NT$</small>${fmtN(p)}</span>` : `<span class="price none">價格未定</span>`;
   }
   function relLabel(it) {
     if (!it.r) return "";
@@ -243,9 +243,10 @@
     const jp = ITEMS.filter((i) => i.jp);
     const pre = jp.filter((i) => i.st === "預購");
     const month = TODAY.slice(0, 7);
+    const listed = (st) => new Set(jp.filter((i) => i.st === st && !MARKET.has(i.s)).map((i) => i.g || i.id)).size;
     const n = {
-      pre: pre.length,
-      stock: jp.filter((i) => i.st === "現貨").length,
+      pre: listed("預購"),
+      stock: listed("現貨"),
       month: pre.filter((i) => !MARKET.has(i.s) && (i.r || "").startsWith(month)).length,
       new: ITEMS.filter((i) => i.jp && i.st !== "缺貨" && (i.fl || []).includes("NEW")).length,
     };
@@ -345,7 +346,13 @@
   /* ------------------------------------------------------------ news */
   const HL = /(アナログ盤?|レコード|LP|黑膠|vinyl|サウンドトラック|サントラ|原聲帶?|カセット|卡帶|発売決定|予約)/gi;
   function renderNews() {
-    const news = NEWS.filter((n) => n.type === "news").sort((a, b) => (b.jp - a.jp) || b.date.localeCompare(a.date));
+    const seen = new Set();
+    // 同一圖輯的每一頁各是一則新聞，只留一則
+    const news = NEWS.filter((n) => n.type === "news").sort((a, b) => (b.jp - a.jp) || b.date.localeCompare(a.date))
+      .filter((n) => {
+        const key = n.title.replace(/画像ページ|[（(]\s*\d+\s*[/／]\s*\d+\s*[)）]|[\s|｜-]/g, "");
+        return !seen.has(key) && seen.add(key);
+      });
     let shown = 12;
     const draw = () => {
       $("#newsList").innerHTML = news.slice(0, shown).map((n) => `
@@ -401,7 +408,7 @@
     const cur = new URLSearchParams(location.search).get("item");
     if (cur) p.set("item", cur);
     const s = p.toString();
-    history.replaceState(null, "", (s ? "?" + s : location.pathname) + location.hash);
+    history.replaceState(history.state, "", (s ? "?" + s : location.pathname) + location.hash);
   }
 
   function match(it, skip = "") {
@@ -432,8 +439,14 @@
   };
 
   function counts(dim, keyFn) {
-    const c = {};
-    ITEMS.forEach((it) => { if (match(it, dim)) { const k = keyFn(it); c[k] = (c[k] || 0) + 1; } });
+    const sets = {}, all = new Set();
+    ITEMS.forEach((it) => {
+      if (!match(it, dim)) return;
+      const id = F.merge ? it.g || it.id : it.id;
+      (sets[keyFn(it)] ||= new Set()).add(id); all.add(id);
+    });
+    const c = Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, v.size]));
+    Object.defineProperty(c, "total", { value: all.size });
     return c;
   }
   function chipSet(el, dim, defs) {
@@ -442,9 +455,9 @@
   function renderControls() {
     const cc = counts("ch", (i) => (MARKET.has(i.s) ? "market" : "shop"));
     $("#chSeg").innerHTML = [["shop", "店家"], ["market", "拍賣"], ["", "全部"]].map(([v, l]) =>
-      `<button type="button" data-v="${v}" aria-pressed="${F.ch === v}">${l}<small>${fmtN(v ? cc[v] || 0 : (cc.shop || 0) + (cc.market || 0))}</small></button>`).join("");
+      `<button type="button" data-v="${v}" aria-pressed="${F.ch === v}">${l}<small>${fmtN(v ? cc[v] || 0 : cc.total)}</small></button>`).join("");
     $("#chSeg").classList.toggle("muted", F.src.size > 0);
-    const cf = counts("fmt", (i) => i.f), tot = Object.values(cf).reduce((a, b) => a + b, 0);
+    const cf = counts("fmt", (i) => i.f), tot = cf.total;
     $("#fmtSeg").innerHTML = [["", "全部", tot], ...Object.keys(FMT).map((k) => [k, FMT[k], cf[k] || 0])]
       .map(([v, l, n]) => `<button type="button" data-v="${v}" aria-pressed="${F.fmt === v}">${l}<small>${fmtN(n)}</small></button>`).join("");
     const cs = counts("st", (i) => i.st);
@@ -492,12 +505,12 @@
     else if (k === "sort") { F.sort = "smart"; $("#sortSel").value = "smart"; }
     applyFilters();
   }
-  function resetFilters() {
+  function resetFilters() { clearFilters(); applyFilters(); }
+  function clearFilters() {
     Object.assign(F, { merge: true, q: "", ch: "shop", fmt: "", fr: "", sort: "smart", onlyJp: true, hideOut: true, onlyVer: false });
     ["st", "kind", "src", "tag"].forEach((k) => F[k].clear());
     $("#q").value = ""; $("#heroQ").value = ""; $("#frSel").value = ""; $("#sortSel").value = "smart";
     $("#onlyJp").checked = true; $("#hideOut").checked = true; $("#onlyVerified").checked = false; $("#mergeSame").checked = true;
-    applyFilters();
   }
 
   // 篩選後讓結果從搜尋列正下方開始，避免內容變短時頁面跳動、搜尋列被捲走
@@ -524,6 +537,14 @@
     el.innerHTML = html;
     el.onclick = (e) => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) go(+b.dataset.p); };
   }
+  // 重繪會換掉按鈕節點，鍵盤使用者的焦點要放回原位
+  function keepFocus(render) {
+    const a = document.activeElement, box = a?.parentElement?.closest("[id]");
+    const attr = a?.hasAttribute("data-v") ? "data-v" : a?.hasAttribute("data-p") ? "data-p" : "";
+    const val = attr && a.getAttribute(attr);
+    render();
+    if (attr && box && !a.isConnected) box.querySelector(`[${attr}="${CSS.escape(val)}"]`)?.focus({ preventScroll: true });
+  }
   function applyFilters({ anchor = true, keepPage = false } = {}) {
     let list = ITEMS.filter((i) => match(i));
     if (F.merge) { // 同一商品只顯示一張卡：有貨優先、其次最低價
@@ -541,8 +562,11 @@
     showPage(F.page, { scroll: false });
     const pre = filtered.filter((i) => i.st === "預購").length, stock = filtered.filter((i) => i.st === "現貨").length;
     $("#resultLine").innerHTML = `找到 <b>${fmtN(filtered.length)}</b> 筆・預購 ${fmtN(pre)}・現貨 ${fmtN(stock)}`;
+    const hidden = [F.ch === "shop" && !F.src.size && "僅店家", F.onlyJp && "僅日本作品", F.hideOut && !F.st.has("缺貨") && "不含缺貨"].filter(Boolean);
+    if (hidden.length) $("#resultLine").insertAdjacentHTML("beforeend",
+      `<span class="scope">（${hidden.join("・")}）<button type="button" class="link-btn" data-show-all>顯示全部</button></span>`);
     $("#applyCount").textContent = fmtN(filtered.length);
-    renderControls();
+    keepFocus(renderControls);
     writeURL();
     if (anchor) keepAnchor();
   }
@@ -566,7 +590,7 @@
     $("#grid").innerHTML = filtered.length
       ? filtered.slice(start, start + size).map((i) => card(i)).join("")
       : emptyState();
-    pager($("#pager"), F.page, pages, (p) => showPage(p));
+    pager($("#pager"), F.page, pages, (p) => keepFocus(() => showPage(p)));
     $("#pageInfo").textContent = pages > 1 ? `第 ${F.page} / ${pages} 頁` : "";
     if (scroll) {
       writeURL();
@@ -623,25 +647,26 @@
       else if (k === "onlyJp") { F.onlyJp = false; $("#onlyJp").checked = false; applyFilters(); }
       else resetFilters();
     });
+    $("#resultLine").addEventListener("click", (e) => {
+      if (!e.target.closest("[data-show-all]")) return;
+      F.ch = ""; F.onlyJp = false; F.hideOut = false; $("#onlyJp").checked = false; $("#hideOut").checked = false;
+      applyFilters();
+      $("#resultLine").setAttribute("tabindex", "-1"); $("#resultLine").focus({ preventScroll: true });
+    });
     $("#legend").innerHTML = STATUSES.map((s) =>
       `<div><dt><span class="pill ${ST_CLS[s]}">${s}</span></dt><dd>${esc(STATUS_HELP[s])}</dd></div>`).join("");
     // 首頁的數字與快速查看：直接帶到對應的商品
     const go = (k) => {
       const toCatalog = () => { applyFilters({ anchor: false }); $("#catalog").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); };
-      const fresh = () => {
-        Object.assign(F, { q: "", ch: "shop", fmt: "", fr: "", onlyJp: true, hideOut: true, onlyVer: false });
-        ["st", "kind", "src", "tag"].forEach((x) => F[x].clear());
-        $("#q").value = ""; $("#frSel").value = ""; $("#onlyJp").checked = true; $("#hideOut").checked = true; $("#onlyVerified").checked = false;
-      };
       if (k === "month") {
         $("#upcoming").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
         $(`#months .tab[data-k="${TODAY.slice(0, 7)}"]`)?.click();
       } else if (k === "new") {
         $("#pulse").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
         $('#pulseTabs .tab[data-k="NEW"]')?.click();
-      } else if (k === "vinyl-stock") { fresh(); F.fmt = "vinyl"; F.st.add("現貨"); toCatalog(); }
-      else if (k.startsWith("st:")) { fresh(); F.st.add(k.slice(3)); toCatalog(); }
-      else if (k.startsWith("fr:")) { fresh(); F.fr = k.slice(3); $("#frSel").value = F.fr; toCatalog(); }
+      } else if (k === "vinyl-stock") { clearFilters(); F.fmt = "vinyl"; F.st.add("現貨"); toCatalog(); }
+      else if (k.startsWith("st:")) { clearFilters(); F.st.add(k.slice(3)); toCatalog(); }
+      else if (k.startsWith("fr:")) { clearFilters(); F.fr = k.slice(3); $("#frSel").value = F.fr; toCatalog(); }
     };
     $("#stats").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
     $("#quick").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
@@ -652,6 +677,7 @@
         if (open && !panel.classList.contains("open")) history.pushState({ panel: 1 }, "");
         else if (!open && history.state?.panel) { history.back(); return; }
       }
+      if (!open && panel.contains(document.activeElement)) openBtn.focus({ preventScroll: true });
       panel.classList.toggle("open", open); openBtn.setAttribute("aria-expanded", open);
       $("#filters").classList.toggle("panel-open", open && mobile);
       $("#fpBackdrop").hidden = !(open && mobile);
@@ -663,11 +689,20 @@
     openBtn.addEventListener("click", () => setPanel(!panel.classList.contains("open")));
     $("#filterClose").addEventListener("click", () => setPanel(false));
     $("#applyBtn").addEventListener("click", () => { setPanel(false); setTimeout(keepAnchor, 150); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("open")) setPanel(false); });
+    document.addEventListener("keydown", (e) => {
+      if (!panel.classList.contains("open")) return;
+      if (e.key === "Escape") return setPanel(false);
+      if (e.key !== "Tab" || !isMobile()) return;
+      const f = $$("button, input, select", panel).filter((x) => x.offsetParent);
+      const i = f.indexOf(document.activeElement);
+      if (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0]?.focus(); }
+    });
 
     $("#heroSearch").addEventListener("submit", (e) => {
       e.preventDefault();
-      F.q = $("#heroQ").value.trim(); $("#q").value = F.q; applyFilters({ anchor: false });
+      const q = $("#heroQ").value.trim();
+      clearFilters();
+      F.q = q; $("#q").value = q; $("#heroQ").value = q; applyFilters({ anchor: false });
       $("#heroQ").blur();
       $("#catalog").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     });
@@ -767,11 +802,11 @@
     }
     $("#sheetBody").innerHTML = `
       ${back ? `<button type="button" class="link-btn sb-back" data-open-col>← 回到我的收藏</button>` : ""}
-      <div class="sb-hero card" data-f="${esc(it.f)}"><span class="disc" aria-hidden="true"></span>
+      <div class="sb-hero sleeve card" data-f="${esc(it.f)}"><span class="disc" aria-hidden="true"></span>
         ${cover(it, { eager: true, hi: true, phLen: 40 })}</div>
       <p class="sb-k">${esc(srcName(it.s))} · ${esc(FMT_LONG[it.f] || "")}</p>
       <h2 class="sb-t" id="sheetTitle">${esc(it.t)}</h2>
-      <p class="sb-price">${it.p ? `<small>NT$</small>${fmtN(it.p)}` : "—"}</p>
+      <p class="sb-price">${it.p ? `<small>NT$</small>${fmtN(it.p)}` : "價格未定"}</p>
       <div class="sb-status"><div class="sb-status-top"><span class="pill ${st}">${esc(stLabel(it))}</span>${ver}</div>
         ${STATUS_HELP[it.st] ? `<p class="sb-help">${esc(STATUS_HELP[it.st])}</p>` : ""}</div>
       <dl class="sb-dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
@@ -852,9 +887,14 @@
       if (e.target.closest("[data-share]")) share();
       const fr = e.target.closest("a[data-fr]");
       if (fr) {
-        e.preventDefault(); closeSheet();
-        F.fr = fr.dataset.fr; $("#frSel").value = F.fr; F.onlyJp = true; applyFilters({ anchor: false });
-        $("#catalog").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+        e.preventDefault();
+        const viaBack = !!history.state?.sheet;
+        closeSheet();
+        clearFilters(); F.fr = fr.dataset.fr; $("#frSel").value = F.fr; applyFilters({ anchor: false });
+        const reveal = () => $("#catalog").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+        // history.back() 是非同步的，且會還原捲動位置，需等它完成再捲動
+        if (viaBack) addEventListener("popstate", () => setTimeout(reveal, 50), { once: true });
+        else reveal();
       }
     });
     document.addEventListener("keydown", (e) => {
@@ -893,12 +933,12 @@
       </li>`;
     const linksBy = {};
     (META.links || []).forEach((l) => (linksBy[l.type] ||= []).push(l));  // 僅提供連結的通路與資料庫
-    const sections = ["唱片行", "電商", "拍賣", "資料庫"].filter((g) => by[g] || linksBy[g]).map((g) =>
+    const sections = ["唱片行", "電商", "拍賣", "海外", "資料庫"].filter((g) => by[g] || linksBy[g]).map((g) =>
       `<div class="store-group"><h3>${g}</h3><ul>${(by[g] || []).map(tile).join("")}${(linksBy[g] || []).map(ref).join("")}</ul></div>`);
     $("#storeList").innerHTML = sections.join("");
     $("#storeList").addEventListener("click", (e) => {
       const b = e.target.closest("button.store-row"); if (!b) return;
-      F.src = new Set([b.dataset.src]); F.onlyJp = true; $("#onlyJp").checked = true; applyFilters({ anchor: false });
+      clearFilters(); F.src = new Set([b.dataset.src]); applyFilters({ anchor: false });
       $("#catalog").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     });
   }
@@ -981,6 +1021,7 @@
   load().then(() => {
     renderHero(); renderTicker(); renderUpcoming(); renderPulse(); renderNews(); renderStores();
     bindCatalog(); bindSheet();
+    addEventListener("popstate", writeURL);
     updateFavBadge();
     $("#favBtn").addEventListener("click", () => openCollection());
     const params = new URLSearchParams(location.search);
