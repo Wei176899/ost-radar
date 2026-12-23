@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-23 08:22",
- "seconds": 1487,
- "total": 8917,
+ "generated": "2026-12-23 10:16",
+ "seconds": 1486,
+ "total": 8919,
  "news": 291,
  "sources": [
   {
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1533,
+   "count": 1535,
    "errors": 0,
    "down": ""
   },
@@ -133,19 +133,19 @@
  ],
  "status": {
   "預購": 367,
-  "現貨": 5396,
-  "可訂購": 592,
+  "現貨": 5398,
+  "可訂購": 593,
   "待確認": 77,
-  "缺貨": 2485
+  "缺貨": 2484
  },
  "stale": 0,
  "formats": {
-  "vinyl": 6672,
+  "vinyl": 6674,
   "7inch": 189,
   "cd": 1665,
   "cassette": 391
  },
- "verified": 8913,
+ "verified": 8917,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
