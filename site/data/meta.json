@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-22 21:20",
- "seconds": 1485,
- "total": 8022,
- "news": 288,
+ "generated": "2026-12-23 08:22",
+ "seconds": 1487,
+ "total": 8917,
+ "news": 291,
  "sources": [
   {
    "key": "eslite",
@@ -19,15 +19,15 @@
    "type": "唱片行",
    "home": "https://www.g-music.com.tw/",
    "count": 264,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 0,
+   "down": ""
   },
   {
    "key": "ccr",
    "name": "佳佳唱片行",
    "type": "唱片行",
    "home": "https://www.ccr.com.tw/",
-   "count": 461,
+   "count": 462,
    "errors": 0,
    "down": ""
   },
@@ -54,7 +54,7 @@
    "name": "爛調唱片",
    "type": "唱片行",
    "home": "https://www.rottenblues.com/",
-   "count": 417,
+   "count": 407,
    "errors": 0,
    "down": ""
   },
@@ -63,7 +63,7 @@
    "name": "THT 唱片",
    "type": "唱片行",
    "home": "https://www.thtrecords.com/",
-   "count": 745,
+   "count": 738,
    "errors": 0,
    "down": ""
   },
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1485,
+   "count": 1487,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1514,
+   "count": 1533,
    "errors": 0,
    "down": ""
   },
@@ -102,23 +102,50 @@
    "count": 28,
    "errors": 6,
    "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+  },
+  {
+   "key": "vinylrecords",
+   "name": "大韜黑膠",
+   "type": "唱片行",
+   "home": "https://vinylrecords.com.tw/",
+   "count": 806,
+   "errors": 0,
+   "down": ""
+  },
+  {
+   "key": "fortissimo",
+   "name": "Fortissimo",
+   "type": "唱片行",
+   "home": "https://www.fortissimorecords.com.tw/",
+   "count": 58,
+   "errors": 0,
+   "down": ""
+  },
+  {
+   "key": "animate",
+   "name": "animate 台灣",
+   "type": "書店電商",
+   "home": "https://www.animate-onlineshop.com.tw/",
+   "count": 26,
+   "errors": 0,
+   "down": ""
   }
  ],
  "status": {
-  "預購": 335,
-  "現貨": 4942,
-  "可訂購": 590,
+  "預購": 367,
+  "現貨": 5396,
+  "可訂購": 592,
   "待確認": 77,
-  "缺貨": 2078
+  "缺貨": 2485
  },
  "stale": 0,
  "formats": {
-  "vinyl": 5810,
-  "7inch": 171,
-  "cd": 1650,
+  "vinyl": 6672,
+  "7inch": 189,
+  "cd": 1665,
   "cassette": 391
  },
- "verified": 8021,
+ "verified": 8913,
  "franchises": [
   "AKIRA",
   "BanG Dream!",
@@ -192,31 +219,10 @@
  ],
  "links": [
   {
-   "key": "vinylrecords",
-   "name": "大韜黑膠",
-   "type": "唱片行",
-   "home": "https://vinylrecords.com.tw/",
-   "note": "僅提供連結"
-  },
-  {
    "key": "95music",
    "name": "九五樂府",
    "type": "唱片行",
    "home": "https://www.95music.com/",
-   "note": "僅提供連結"
-  },
-  {
-   "key": "fortissimo",
-   "name": "Fortissimo",
-   "type": "唱片行",
-   "home": "https://www.fortissimorecords.com.tw/",
-   "note": "僅提供連結"
-  },
-  {
-   "key": "animate",
-   "name": "animate 台灣",
-   "type": "電商",
-   "home": "https://www.animate-onlineshop.com.tw/",
    "note": "僅提供連結"
   },
   {
