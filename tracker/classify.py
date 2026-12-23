@@ -56,7 +56,7 @@ def disc_count(title: str) -> str:
 # ---------------------------------------------------------------- 類型
 GAME_RE = re.compile(r"遊戲|電玩|游戏|ゲーム|video ?game|game soundtrack|\bVGM\b|\bGame\b(?! of Thrones)|任天堂|Nintendo|"
                      r"SQUARE ENIX|CAPCOM|SEGA|ATLUS|KONAMI|Falcom|PlayStation|Xbox", re.I)
-ANIME_RE = re.compile(r"動畫|動漫|アニメ|anime|劇場版|TV動畫|電視動畫|番劇|OVA|吉卜力|Ghibli|ジブリ", re.I)
+ANIME_RE = re.compile(r"動畫|動漫|アニメ|anime|劇場版|TV動畫|電視動畫|番劇|(?<![A-Za-z])OVA(?![A-Za-z])|吉卜力|Ghibli|ジブリ", re.I)
 SONG_RE = re.compile(r"主題曲|主題歌|角色歌|キャラクターソング|キャラソン|歌曲集|歌曲輯|歌曲精選|ソング|Theme Song|"
                      r"Opening|Ending|(?<![A-Za-z])(?:OPED|OP|ED)(?![A-Za-z])|單曲|シングル|Single|Best Collection|ベスト", re.I)
 ARRANGE_RE = re.compile(r"交響|Symphon|Orchestra|オーケストラ|管弦|鋼琴|ピアノ|Piano|爵士|Jazz|Arrange|アレンジ|Lo-?Fi|"
@@ -147,6 +147,7 @@ JP_WORK_RE = re.compile(
     r"太空戰士|東映|Aniplex|Lantis|Toho|東寶|Dragon Ball|Tekken|鐵拳|Godzilla|哥吉拉|My Hero|"
     r"我的英雄學院|Zelda|Pokemon|Pokémon|Persona|Yakuza|人中之龍|Silent Hill|沉默之丘|"
     r"逆轉裁判|Ace Attorney|天氣之子|鈴芽|Kajiura|Kanno|Uematsu|Shimomura|Sakimoto|"
+    r"FAIRY TAIL|妖精的尾巴|KANON|Atelier|鍊金工房|聖鬥士|Saint Seiya|北斗之拳|奇天烈|"
     r"崎元仁|Mitsuda|Meguro|Sawano|澤野弘之|Ryuichi Sakamoto|坂本龍一|Anime Limited|Milan Records", re.I)
 WESTERN_RE = re.compile(
     r"Disney|迪士尼|Pixar|皮克斯|DreamWorks|夢工廠|Marvel|漫威|Minions|小小兵|神偷奶爸|Frozen|冰雪奇緣|"
