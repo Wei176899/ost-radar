@@ -15,7 +15,7 @@ from urllib.parse import quote
 import requests
 from bs4 import BeautifulSoup
 
-from .classify import MOVIE_RE
+from .classify import MOVIE_RE, is_western
 from .models import (ORDER, OUT, PRE, STOCK, UNKNOWN, Item, clean, is_future, month_day, norm_barcode, norm_date,
                      title_says_preorder, to_int)
 
@@ -991,5 +991,135 @@ class Cosmic(Source):
         self.log(f"  [宇宙] 已複查 {n} 筆")
 
 
+# ======================================================================= WooCommerce 店家（公開 Store API）
+class WooShop(Source):
+    catalog = True
+    host = ""
+    categories: tuple[int, ...] = ()
+    hint = ""                # 整店同一性質時，給分類用的描述
+
+    def crawl(self):
+        out: dict[str, Item] = {}
+        for cat in self.categories:
+            for page in range(1, 40):
+                try:
+                    rows = self.get(f"{self.host}/wp-json/wc/store/v1/products?category={cat}"
+                                    f"&per_page=100&page={page}").json()
+                except SourceDown:
+                    self.partial = True
+                    return list(out.values())
+                except Exception as e:  # noqa: BLE001
+                    self.log(f"  [{self.key}] 分類 {cat} 第 {page} 頁失敗: {e}")
+                    self.partial = True
+                    break
+                for p in rows:
+                    it = self.parse(p)
+                    if it:
+                        out[it.pid] = it
+                if len(rows) < 100:
+                    break
+        return list(out.values())
+
+    def parse(self, p: dict) -> Item | None:
+        title = clean(p.get("name"))
+        prices = p.get("prices") or {}
+        cats = " ".join(clean(c.get("name")) for c in p.get("categories") or [])
+        price = to_int(prices.get("price"))
+        if price:
+            price //= 10 ** int(prices.get("currency_minor_unit") or 0)
+        if not p.get("is_in_stock"):
+            status = OUT
+        elif "預購" in cats or title_says_preorder(title):
+            status = PRE
+        else:
+            status = ORDER if p.get("is_on_backorder") else STOCK
+        img = (p.get("images") or [{}])[0]
+        it = Item(self.key, str(p.get("id")), title, p.get("permalink") or self.host, price or None, status,
+                  image=img.get("thumbnail") or img.get("src") or "")
+        it.barcode = norm_barcode(p.get("sku"))
+        it.fmt_hint = "cd" if "CD" in cats and "黑膠" not in cats else "vinyl"
+        it.is_ost = "原聲" in cats
+        if price and price >= 100000:  # 缺貨品的佔位價
+            it.price = None
+        anime = "動漫" in cats and not is_western(title) and not MOVIE_RE.search(title)
+        it.extra = "動畫" if anime else self.hint
+        it.verified = True  # API 直接回傳庫存狀態
+        return it
+
+
+class VinylRecords(WooShop):
+    key = "vinylrecords"
+    host = "https://vinylrecords.com.tw"
+    categories = (74, 276)  # 原聲帶黑膠、動漫黑膠
+
+
+class Fortissimo(WooShop):
+    key = "fortissimo"
+    host = "https://www.fortissimorecords.com.tw"
+    categories = (75,)  # 電影原聲帶
+    hint = "電影原聲"
+
+
+# ======================================================================= animate 台灣
+class Animate(Source):
+    key = "animate"
+    catalog = True
+    host = "https://www.animate-onlineshop.com.tw"
+    # 影音分類：一般、預購
+    sections = (("001vid", False), ("002vid", True))
+
+    def crawl(self):
+        out: dict[str, Item] = {}
+        for cat, preorder in self.sections:
+            for page in range(1, 30):
+                try:
+                    r = self.get(f"{self.host}/Form/Product/ProductList.aspx?shop=0&cat={cat}"
+                                 f"&dpcnt=50&img=2&sort=07&udns=0&fpfl=0&sfl=0&pno={page}")
+                except SourceDown:
+                    self.partial = True
+                    return list(out.values())
+                except Exception as e:  # noqa: BLE001
+                    self.log(f"  [animate] {cat} 第 {page} 頁失敗: {e}")
+                    self.partial = True
+                    break
+                fresh = 0
+                for box in BeautifulSoup(r.text, "html.parser").select("div.rankingLists"):
+                    a = box.select_one("li.name a[href*='pid=']")
+                    if not a:
+                        continue
+                    pid = a["href"].split("pid=", 1)[1].split("&")[0]
+                    if pid in out:
+                        continue
+                    fresh += 1
+                    title = clean(a.get_text())
+                    if re.search(r"PLAVE|ALIEN STAGE", title):
+                        continue  # 韓國虛擬團體，非日本動畫遊戲原聲
+                    price = box.select_one("li.price .specialOffer")
+                    state = box.select_one("li.infoRanking span")
+                    state = clean(state.get_text()) if state else ""
+                    img = box.select_one("li.thumb img")
+                    src = img.get("src", "") if img else ""
+                    if re.search(r"完|缺|停", state):
+                        status = OUT
+                    elif preorder or "預" in state:
+                        status = PRE
+                    else:
+                        status = STOCK if "現貨" in state else UNKNOWN
+                    it = Item("animate", pid, title,
+                              f"{self.host}/Form/Product/ProductDetail.aspx?shop=0&pid={pid}",
+                              to_int(price.get_text()) if price else None, status,
+                              image=self.host + src if src.startswith("/") else src)
+                    it.barcode = norm_barcode(pid)
+                    it.is_ost = "黑膠" in title
+                    it.fmt_hint = "vinyl" if it.is_ost else "cd" if "【CD】" in title else None
+                    it.extra = "動畫"
+                    it.verified = True
+                    out[pid] = it
+                if not fresh:
+                    break
+        return list(out.values())
+
+
 SOURCES = {c.key: c for c in (Books, Eslite, GMusic, Candlelight, Shs, Ccr, Wwr, FiveMusic,
-                              RottenBlues, Tht, Cosmic, Ruten, Yahoo, MyAcg)}
+                              RottenBlues, Tht, Cosmic, VinylRecords, Fortissimo, Animate,
+                              Ruten, Yahoo, MyAcg)}
