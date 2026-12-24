@@ -11,6 +11,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt   # macOS / Linux：.venv/bin/pip
 .venv/Scripts/python -m tracker
 .venv/Scripts/python -m tracker.thumbs
+.venv/Scripts/python -m tests.test_matching
 python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
@@ -21,3 +22,5 @@ python -m http.server 8000 --bind 127.0.0.1 --directory site
 ## 授權與聲明
 
 商品資料、圖片與相關權利屬原通路及權利人所有，本站內容僅供參考。
+
+第三方：作品名稱對照使用 [bangumi-data](https://github.com/bangumi-data/bangumi-data)（CC BY 4.0）；前端套件 MiniSearch、uPlot（MIT，見 `site/assets/vendor/LICENSES.txt`）。

@@ -503,8 +503,8 @@ a.store-row { text-decoration: none; color: inherit; }
 .sb-share { min-height: 52px; padding: 0 22px; }
 .sb-ref { display: inline-flex; gap: 6px; margin-top: 14px; font-size: 13px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; }
 .sb-ref:hover { color: var(--ink); }
-.sb-alt h4, .sb-cmp h4 { display: flex; align-items: baseline; gap: 10px; font: 700 16px var(--f-serif); margin: 30px 0 8px; }
-.sb-cmp h4 small { font: 400 12px var(--f-sans); color: var(--mute); }
+.sb-alt h4, .sb-cmp h4, .sb-ph h4 { display: flex; align-items: baseline; gap: 10px; font: 700 16px var(--f-serif); margin: 30px 0 8px; }
+.sb-cmp h4 small, .sb-ph h4 small { font: 400 12px var(--f-sans); color: var(--mute); }
 .sb-alt p { margin: 0 0 12px; font-size: 13px; color: var(--mute); }
 .alt-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 4px; border-top: 1px solid var(--line); text-decoration: none; border-radius: 4px; }
 .alt-row:hover { background: var(--surface); }

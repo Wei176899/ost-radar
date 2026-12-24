@@ -1,7 +1,7 @@
 """比價：把不同通路的同一商品歸成一組，標出可購買的最低價。
 
 配對順序：
-1. 國際條碼相同 → 同一商品
+1. 國際條碼與格式相同 → 同一商品（品名寫法不同也算）；兩邊都有條碼但不同 → 不同商品
 2. 品名正規化後的關鍵詞相似（Jaccard），且格式、張數、版本（彩膠 / 一般）不衝突
 """
 from __future__ import annotations
@@ -82,6 +82,8 @@ MARKETS: set[str] = set()  # 拍賣通路：同一商品常有多位賣家，可
 def compatible(a: dict, b: dict) -> bool:
     if a["f"] != b["f"]:
         return False
+    if len(a.get("bc") or "") >= 11 and len(b.get("bc") or "") >= 11 and a["bc"] != b["bc"]:
+        return False
     if a["s"] == b["s"] and a["s"] not in MARKETS and not (a.get("bc") and a.get("bc") == b.get("bc")):
         return False  # 同一家商店不會重複上架同一商品
     da, db = DISCS_RE.search(a["t"]), DISCS_RE.search(b["t"])
@@ -128,14 +130,10 @@ def group(rows: list[dict], threshold: float = 0.62, markets: set[str] | None = 
             parent[rb] = ra
 
     # 1) 條碼
-    by_code: dict[str, int] = {}
+    by_code: dict[tuple[str, str], int] = {}
     for i, r in enumerate(rows):
-        code = r.get("bc")
-        if code:
-            if code in by_code and compatible(rows[by_code[code]], r):
-                union(by_code[code], i)
-            else:
-                by_code.setdefault(code, i)
+        if r.get("bc"):
+            union(by_code.setdefault((r["bc"], r["f"]), i), i)
 
     # 2) 品名相似：倒排索引找候選，只比較共用少見關鍵詞的組合
     toks = [tokens(r["t"]) for r in rows]

@@ -426,8 +426,37 @@
     if (skip !== "src" && F.src.size && !F.src.has(it.s)) return false;
     if (skip !== "tag" && F.tag.size && ![...F.tag].every((t) => (it.tg || []).includes(t))) return false;
     if (F.fr && it.fr !== F.fr) return false;
-    if (F.q) { for (const w of F.q.toLowerCase().split(/\s+/)) if (w && !it._q.includes(w)) return false; }
-    return true;
+    return !F.q || (fuzzy ? fuzzy.has(it.id) : textHit(it));
+  }
+
+  /* 搜尋：先找完全包含的；全站都找不到時，才載入 MiniSearch 找相近的寫法（錯字、譯名差一兩個字） */
+  let fuzzy = null, fuzzyFor = "", index = null;  // fuzzy：商品 id → 相關度
+  const textHit = (it) => F.q.toLowerCase().split(/\s+/).every((w) => it._q.includes(w));
+  const loading = {};
+  const loadScript = (src) => (loading[src] ||= new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = ok; s.onerror = () => { delete loading[src]; fail(new Error(src)); };
+    document.head.append(s);
+  }));
+  // 英數以單字切，中日文以相鄰兩字切
+  const terms = (s) => (s.normalize("NFKC").toLowerCase().match(/[a-z0-9]+|[\u3040-\u30ff\u4e00-\u9fff]+/g) || [])
+    .flatMap((w) => (/^[a-z0-9]/.test(w) || w.length < 3 ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2))));
+  function updateFuzzy() {
+    if (F.q === fuzzyFor) return;
+    fuzzy = null; fuzzyFor = F.q;
+    if (F.q.length < 2 || /^\d+$/.test(F.q) || ITEMS.some(textHit)) return;  // 條碼不做相近比對
+    if (!window.MiniSearch) {
+      const q = F.q;
+      loadScript("assets/vendor/minisearch.js").then(() => { if (F.q === q) { fuzzyFor = ""; applyFilters({ anchor: false }); } }, () => {});
+      return;
+    }
+    if (!index) {
+      index = new MiniSearch({ fields: ["_q"], tokenize: terms, searchOptions: { fuzzy: (t) => (/^[a-z]{4,}$/.test(t) ? 0.25 : false) } });
+      index.addAll(ITEMS);
+    }
+    const need = new Set(terms(F.q)).size / 2;                            // 至少一半的詞要對得上
+    const hits = index.search(F.q).filter((r) => new Set(r.queryTerms).size >= need);
+    if (hits.length) fuzzy = new Map(hits.map((r) => [r.id, r.score]));
   }
   const ORDER = { 預購: 0, 現貨: 1, 可訂購: 2, 待確認: 3, 缺貨: 4 };
   const SORTS = {
@@ -546,6 +575,7 @@
     if (attr && box && !a.isConnected) box.querySelector(`[${attr}="${CSS.escape(val)}"]`)?.focus({ preventScroll: true });
   }
   function applyFilters({ anchor = true, keepPage = false } = {}) {
+    updateFuzzy();
     let list = ITEMS.filter((i) => match(i));
     if (F.merge) { // 同一商品只顯示一張卡：有貨優先、其次最低價
       const rank = { 現貨: 0, 預購: 1, 可訂購: 2, 待確認: 3, 缺貨: 4 };
@@ -557,11 +587,11 @@
       });
       list = [...by.values()];
     }
-    filtered = list.sort(SORTS[F.sort] || SORTS.smart);
+    filtered = list.sort(fuzzy && F.sort === "smart" ? (a, b) => fuzzy.get(b.id) - fuzzy.get(a.id) : SORTS[F.sort] || SORTS.smart);
     if (!keepPage) F.page = 1;
     showPage(F.page, { scroll: false });
     const pre = filtered.filter((i) => i.st === "預購").length, stock = filtered.filter((i) => i.st === "現貨").length;
-    $("#resultLine").innerHTML = `找到 <b>${fmtN(filtered.length)}</b> 筆・預購 ${fmtN(pre)}・現貨 ${fmtN(stock)}`;
+    $("#resultLine").innerHTML = `${fuzzy ? `沒有完全符合「${esc(F.q)}」的商品，以下是相近的結果・` : ""}找到 <b>${fmtN(filtered.length)}</b> 筆・預購 ${fmtN(pre)}・現貨 ${fmtN(stock)}`;
     const hidden = [F.ch === "shop" && !F.src.size && "僅店家", F.onlyJp && "僅日本作品", F.hideOut && !F.st.has("缺貨") && "不含缺貨"].filter(Boolean);
     if (hidden.length) $("#resultLine").insertAdjacentHTML("beforeend",
       `<span class="scope">（${hidden.join("・")}）<button type="button" class="link-btn" data-show-all>顯示全部</button></span>`);
@@ -817,6 +847,7 @@
       </div>
       ${(META.links || []).filter((l) => l.search).map((l) => `<a class="sb-ref" href="${esc(safeUrl(l.search.replace("{q}", encodeURIComponent(refQuery(it)))))}" ${ext}>在 ${esc(l.name)} 查詢版本資料 <span aria-hidden="true">↗</span></a>`).join("")}
       ${cmpHtml}
+      ${it.ph ? `<div class="sb-ph"><h4>價格走勢<small>${phText(it)}</small></h4><div id="phChart" aria-hidden="true"></div></div>` : ""}
       ${alts.length ? `<div class="sb-alt"><h4>相似商品</h4>
         ${alts.map((o) => `<a class="alt-row" href="#" data-i="${o._i}">${o.i ? img(o.th || o.i, "", "ok", { fallback: o.th ? o.i : "" }) : `<span class="ph"></span>`}
           <span><span class="at">${esc(o.t)}</span><span class="as">${esc(srcName(o.s))}</span></span>
@@ -825,9 +856,34 @@
         ${siblings.map((o) => miniRow(o).replace(' data-back="col"', "")).join("")}
         ${sibTotal > siblings.length ? `<a class="sb-more" href="?fr=${encodeURIComponent(it.fr)}#catalog" data-fr="${esc(it.fr)}">看「${esc(it.fr)}」全部 ${sibTotal + 1} 款 →</a>` : ""}</div>` : ""}`;
     current = it;
+    if (it.ph) drawPrices(it);
     showSheet({ push, url: (u) => { u.searchParams.delete("view"); u.searchParams.set("item", it.id); } });
   }
   let current = null;
+  const phText = (it) => {
+    const low = it.ph.reduce((a, b) => (b[1] < a[1] ? b : a));
+    return `${esc(shortDate(it.ph[0][0]))} 起變動 ${it.ph.length - 1} 次・最低 $${fmtN(low[1])}（${esc(shortDate(low[0]))}）`;
+  };
+  async function drawPrices(it) {
+    if (!document.querySelector('link[href^="assets/vendor/uplot"]')) {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "assets/vendor/uplot.css"; document.head.append(l);
+    }
+    try { await loadScript("assets/vendor/uplot.js"); } catch { return; }  // 載入失敗時仍有文字摘要
+    const el = $("#phChart");
+    if (current !== it || !el) return;
+    const pts = it.ph.map(([d, p]) => [Date.parse(d) / 1e3, p]), last = Date.parse(it.ck || TODAY) / 1e3;
+    if (last > pts.at(-1)[0]) pts.push([last, pts.at(-1)[1]]);
+    const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+    const axis = { stroke: v("--ink"), grid: { stroke: v("--line"), width: 1 }, ticks: { show: false }, font: "12px system-ui" };
+    const day = (s) => { const d = new Date(s * 1e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+    new uPlot({
+      width: el.clientWidth, height: 150, legend: { show: false }, cursor: { show: false },
+      scales: { y: { range: (_, a, b) => { const m = Math.max((b - a) * .15, b * .02); return [Math.max(0, a - m), b + m]; } } },
+      axes: [{ ...axis, space: 60, incrs: [1, 2, 3, 7, 14, 30, 60, 90].map((n) => n * 86400), values: (_, t) => t.map(day) },
+        { ...axis, size: 62, values: (_, t) => t.map((n) => "$" + fmtN(n)) }],
+      series: [{}, { stroke: v("--accent"), width: 2, paths: uPlot.paths.stepped({ align: 1 }), points: { show: false } }],
+    }, [pts.map((p) => p[0]), pts.map((p) => p[1])], el);
+  }
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 2200);

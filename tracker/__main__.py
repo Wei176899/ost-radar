@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import news as news_mod
+from . import news as news_mod, works as works_mod
 from .compare import group as group_offers
 from .classify import (KNOWN_ANIME_RE, FORMAT_LABEL, Franchises, detect_format, detect_kind, detect_sub, detect_tags,
                        disc_count, is_japanese, is_relevant)
@@ -75,7 +75,7 @@ def remember_checks(items: list[Item], state: dict, today: str) -> None:
     for it in items:
         if it.verified and it.checked == today and SOURCES[it.source].verify is not Source.verify:
             chk[it.key] = {"d": today, "st": it.status, "r": it.release, "bc": it.barcode,
-                           "q": it.stock, "n": it.note, "dl": it.deadline}
+                           "q": it.stock, "n": it.note, "dl": it.deadline, "p": it.price}
     for k in [k for k, v in chk.items() if days_ago(v.get("d", "")) > 45]:
         del chk[k]
 
@@ -96,6 +96,8 @@ def apply_checks(items: list[Item], state: dict, max_age: int) -> int:
             it.status = c.get("st", it.status)
             it.stock = c.get("q") if it.stock is None else it.stock
             it.note = c.get("n", "") if tentative else (it.note or c.get("n", ""))
+            if tentative:  # 列表價可能是另一個款式的價格，沿用商品頁的價格
+                it.price = c.get("p") or it.price
             it.verified, it.checked = True, c["d"]
             n += 1
     return n
@@ -237,11 +239,15 @@ def apply_history(items: list[Item], state: dict, now: str) -> None:
         hist = [e for e in hist if e["d"] >= (TODAY - timedelta(days=21)).isoformat()]
         hist += [{"d": today, "e": e} for e in events]
         it.flags = [e["e"] for e in hist if e["d"] >= (TODAY - timedelta(days=10)).isoformat()]
+        it.prices = (old or {}).get("ph", [])
+        if it.price and (not it.prices or it.prices[-1][1] != it.price):
+            it.prices = [*it.prices, [today, it.price]][-40:]
         seen[it.key] = {"first_seen": it.first_seen, "last_seen": now, "status": it.status,
-                        "price": it.price, "title": it.title, "events": hist[-6:]}
+                        "price": it.price, "title": it.title, "events": hist[-6:], "ph": it.prices}
     cutoff = (TODAY - timedelta(days=120)).isoformat()
     for k in [k for k, v in seen.items() if v.get("last_seen", "")[:10] < cutoff]:
         del seen[k]
+        state.get("barcodes", {}).pop(k, None)
 
 
 CONTACT_RE = re.compile(
@@ -378,6 +384,7 @@ def main():
         log("庫存複查…")
         limit = int(cfg.get("verify_limit_per_source", 500))
         chk = state.get("checks", {})
+        codes = state.setdefault("barcodes", {})
 
         def run_verify(s: Source):
             # 輪替：從未複查 → 最久沒複查的優先；這次查不完的下次接著查，數日內整個通路都會輪過一次
@@ -389,6 +396,10 @@ def main():
                     s.verify(mine, state, limit)
                 except Exception as e:  # noqa: BLE001
                     log(f"  [{SOURCE_META[s.key]['name']}] 複查失敗: {e}")
+            if s.page_barcode and not s.down:
+                s.set_budget(float(cfg.get("verify_budget_min", 15)))
+                s.fetch_barcodes([i for i in results.values() if i.source == s.key], codes,
+                                 int(cfg.get("barcode_limit_per_source", 250)))
 
         with ThreadPoolExecutor(max_workers=len(srcs) or 1) as ex:
             list(ex.map(run_verify, srcs))
@@ -397,6 +408,8 @@ def main():
                 it.checked = today
 
     items = list(results.values())
+    for it in items:
+        it.barcode = it.barcode or state.get("barcodes", {}).get(it.key, "")
     remember_checks(items, state, today)
     reused = apply_checks(items, state, int(cfg.get("check_reuse_days", 7)))
     if reused:
@@ -433,6 +446,12 @@ def main():
     all_keys = cfg_on if args.merge else enabled
     prev_src = {x["key"]: x for x in prev_meta.get("sources", [])}
     group_offers(rows, markets={k for k, c in SOURCES.items() if c.marketplace})  # 比價分組（含沿用的舊資料）
+    for r in rows:  # 價格變動過的商品附上歷史（含本次沿用的舊資料）
+        ph = state["items"].get(r["id"], {}).get("ph", [])
+        if len(ph) > 1:
+            r["ph"] = ph
+    named = works_mod.label(rows, works_mod.load(fr, log), prev_rows)  # 在分組之後：補上的作品名不影響同款判斷
+    log(f"由作品名資料庫補上作品 {named} 筆")
     rows.sort(key=lambda r: r["id"])  # 固定順序：每天的 diff 只會出現實際變動的商品（網站端自行排序）
     if not health_check(rows, prev_rows, log):
         sys.exit(2)  # 讓排程顯示失敗（GitHub 會寄通知），網站維持上一版資料

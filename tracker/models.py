@@ -66,6 +66,7 @@ class Item:
     # 歷史
     first_seen: str = ""
     flags: list[str] = field(default_factory=list)
+    prices: list = field(default_factory=list)  # 價格變動 [[YYYY-MM-DD, 價格], …]
     checked: str = ""          # 狀態最後確認日 YYYY-MM-DD
 
     @property

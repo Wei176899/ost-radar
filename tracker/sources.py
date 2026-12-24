@@ -39,6 +39,9 @@ def market_fix(it):
     return it
 
 
+PAGE_CODE_RE = re.compile(r'"(?:gtin\d*|sku)"\s*:\s*"#?(\d{12,14})"')
+
+
 class SourceDown(Exception):
     """通路被判定無法連線或已超過時間上限，後續請求直接略過。"""
 
@@ -50,6 +53,7 @@ class Source:
     catalog = False          # 不用關鍵字，直接爬分類頁
     bare_franchise = False   # 作品關鍵字不加「黑膠」「原聲帶 CD」等後綴
     tentative = False        # 列表頁的狀態只是暫定，近期的複查結果優先
+    page_barcode = False     # 列表沒有條碼，需從商品頁補
 
     timeout = 20                # 每個請求的逾時秒數
     MAX_CONSECUTIVE_FAILS = 6   # 連續失敗這麼多次就判定此通路擋連線，停止嘗試
@@ -119,6 +123,21 @@ class Source:
 
     def crawl(self) -> list[Item]:
         return []
+
+    def fetch_barcodes(self, items: list[Item], codes: dict[str, str], limit: int) -> None:
+        """列表沒有條碼的通路：從商品頁的結構化資料（JSON-LD）補一次，結果記在 codes，之後不再重抓。"""
+        for it in [i for i in items if not i.barcode and i.key not in codes][:limit]:
+            if time.monotonic() > self.deadline:
+                break
+            try:
+                t = self.get(it.url).text
+            except SourceDown:
+                break
+            except Exception as e:  # noqa: BLE001
+                self.log(f"  [{self.key}] 條碼查詢失敗 {it.pid}: {e}")
+                continue
+            m = PAGE_CODE_RE.search(t)
+            codes[it.key] = norm_barcode(m.group(1)) if m else ""
 
     def verify(self, items: list[Item], state: dict, limit: int) -> None:
         pass
@@ -251,6 +270,7 @@ class Eslite(Source):
 # ======================================================================= 玫瑰大眾
 class GMusic(Source):
     key = "gmusic"
+    page_barcode = True
     bare_franchise = True  # 站內搜尋是 AND 比對，只用作品名搜尋才找得到
 
     def search(self, q):
@@ -570,6 +590,7 @@ CCR_CART_RE = re.compile(r"\.article_(\d+) \.item_shop button\.cart'\)\.show")
 
 class Ccr(Source):
     key = "ccr"
+    page_barcode = True
     catalog = True
     host = "https://www.ccr.com.tw"
 
