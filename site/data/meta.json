@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-24 10:35",
- "seconds": 1487,
+ "generated": "2026-12-24 18:38",
+ "seconds": 412,
  "total": 8648,
  "news": 293,
  "sources": [
@@ -100,8 +100,8 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 6,
-   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
+   "errors": 0,
+   "down": ""
   },
   {
    "key": "vinylrecords",
@@ -140,9 +140,9 @@
  },
  "stale": 0,
  "formats": {
-  "vinyl": 6492,
+  "vinyl": 6491,
   "7inch": 179,
-  "cd": 1621,
+  "cd": 1622,
   "cassette": 356
  },
  "verified": 8646,
