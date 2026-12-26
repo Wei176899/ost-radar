@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-26 10:03",
- "seconds": 453,
- "total": 8820,
- "news": 296,
+ "generated": "2026-12-26 10:19",
+ "seconds": 1488,
+ "total": 8984,
+ "news": 297,
  "sources": [
   {
    "key": "eslite",
    "name": "誠品線上",
    "type": "書店電商",
    "home": "https://www.eslite.com/",
-   "count": 298,
+   "count": 297,
    "errors": 0,
    "down": ""
   },
@@ -63,7 +63,7 @@
    "name": "THT 唱片",
    "type": "唱片行",
    "home": "https://www.thtrecords.com/",
-   "count": 738,
+   "count": 737,
    "errors": 0,
    "down": ""
   },
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1494,
+   "count": 1495,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2028,
+   "count": 2206,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1637,
+   "count": 1624,
    "errors": 0,
    "down": ""
   },
@@ -100,8 +100,8 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "vinylrecords",
@@ -132,20 +132,20 @@
   }
  ],
  "status": {
-  "預購": 375,
-  "現貨": 5312,
-  "可訂購": 605,
+  "預購": 380,
+  "現貨": 5463,
+  "可訂購": 600,
   "待確認": 75,
-  "缺貨": 2453
+  "缺貨": 2466
  },
  "stale": 0,
  "formats": {
-  "vinyl": 6650,
-  "7inch": 181,
-  "cd": 1659,
-  "cassette": 330
+  "vinyl": 6801,
+  "7inch": 190,
+  "cd": 1660,
+  "cassette": 333
  },
- "verified": 8811,
+ "verified": 8984,
  "franchises": [
   "11只貓",
   "AKIRA",
@@ -204,7 +204,6 @@
   "初音未來",
   "加油！中村同學！！",
   "加油！吉塔斯",
-  "勇者特急",
   "勇者鬥惡龍",
   "動物森友會",
   "千年女優",
@@ -320,6 +319,7 @@
   "極速一百米。",
   "橙路",
   "機動警察",
+  "機甲創世記",
   "機甲戰記威龍",
   "櫻桃小丸子",
   "櫻花任務",
@@ -432,7 +432,13 @@
   "鐵臂阿童木",
   "間諜家家酒",
   "阿拉蕾",
+  "隊長小翼",
   "隔壁的山田君",
+  "電影哆啦A夢：大雄的地球交響樂",
+  "電影哆啦A夢：大雄的宇宙小戰爭2021",
+  "電影哆啦A夢：大雄的繪畫世界物語",
+  "電影哆啦A夢：大雄與天空的理想鄉",
+  "電影哆啦A夢：新大雄的海底鬼岩城",
   "靈異教師神眉",
   "音速小子",
   "頭文字D",
