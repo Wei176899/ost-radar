@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-28 07:52",
- "seconds": 386,
- "total": 8744,
- "news": 296,
+ "generated": "2026-12-28 10:07",
+ "seconds": 1489,
+ "total": 8632,
+ "news": 295,
  "sources": [
   {
    "key": "eslite",
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1497,
+   "count": 1499,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2107,
+   "count": 2005,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1482,
+   "count": 1470,
    "errors": 0,
    "down": ""
   },
@@ -100,8 +100,8 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "vinylrecords",
@@ -133,19 +133,19 @@
  ],
  "status": {
   "預購": 376,
-  "現貨": 5226,
-  "可訂購": 598,
+  "現貨": 5103,
+  "可訂購": 595,
   "待確認": 75,
-  "缺貨": 2469
+  "缺貨": 2483
  },
  "stale": 0,
  "formats": {
-  "vinyl": 6610,
-  "7inch": 186,
-  "cd": 1620,
-  "cassette": 328
+  "vinyl": 6506,
+  "7inch": 177,
+  "cd": 1629,
+  "cassette": 320
  },
- "verified": 8743,
+ "verified": 8632,
  "franchises": [
   "11只貓",
   "AKIRA",
@@ -171,6 +171,7 @@
   "SSSS.DYNAZENON",
   "SSSS.GRIDMAN",
   "Silent Witch 沉默魔女的祕密",
+  "WIND BREAKER—防風少年—",
   "WITCH WATCH 魔女守護者",
   "メラ×デス 死神と僕の異常な恋",
   "一兆遊戲",
@@ -214,6 +215,7 @@
   "咒術迴戰",
   "哆啦A夢",
   "哥吉拉：奇異點",
+  "哥布林殺手",
   "哥斯拉：決戰機動增殖都市",
   "喬瑟與虎與魚群",
   "四月是你的謊言",
@@ -239,6 +241,7 @@
   "女神異聞錄",
   "她來自煩星",
   "如果30歲還是處男，似乎就能成為魔法師",
+  "妖怪手錶",
   "妖精的尾巴",
   "妙手小廚師",
   "孤獨搖滾",
@@ -399,6 +402,7 @@
   "貓眼三姐妹",
   "赤胴鈴之助",
   "赤色光彈",
+  "超人洛克",
   "超時空世紀",
   "超時空要塞",
   "超異域公主連結☆Re:Dive",
