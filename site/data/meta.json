@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29 07:54",
- "seconds": 382,
- "total": 8632,
+ "generated": "2026-12-29 12:12",
+ "seconds": 1489,
+ "total": 8845,
  "news": 295,
  "sources": [
   {
@@ -9,7 +9,7 @@
    "name": "誠品線上",
    "type": "書店電商",
    "home": "https://www.eslite.com/",
-   "count": 297,
+   "count": 300,
    "errors": 0,
    "down": ""
   },
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1499,
+   "count": 1500,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2005,
+   "count": 2220,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1470,
+   "count": 1464,
    "errors": 0,
    "down": ""
   },
@@ -100,8 +100,8 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "vinylrecords",
@@ -132,20 +132,20 @@
   }
  ],
  "status": {
-  "預購": 376,
-  "現貨": 5103,
-  "可訂購": 595,
-  "待確認": 75,
-  "缺貨": 2483
+  "預購": 374,
+  "現貨": 5311,
+  "可訂購": 591,
+  "待確認": 77,
+  "缺貨": 2492
  },
  "stale": 0,
  "formats": {
-  "vinyl": 6506,
-  "7inch": 177,
-  "cd": 1629,
-  "cassette": 320
+  "vinyl": 6697,
+  "7inch": 181,
+  "cd": 1638,
+  "cassette": 329
  },
- "verified": 8632,
+ "verified": 8842,
  "franchises": [
   "11只貓",
   "AKIRA",
@@ -285,6 +285,7 @@
   "我的英雄學院",
   "我的英雄學院劇場版：世界英雄任務",
   "戰國無雙",
+  "戰國魔神豪將軍",
   "排球少年!!",
   "排球少年！！劇場版：垃圾場的決戰",
   "擅長捉弄人的高木同學",
@@ -300,6 +301,7 @@
   "春夏秋冬代行者 春之舞",
   "時空之鑰",
   "暗殺教室",
+  "最強會長黑神",
   "最終幻想",
   "未來少年柯南",
   "未來戰士 Zero",
