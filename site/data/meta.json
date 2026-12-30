@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-30 08:55",
- "seconds": 934,
- "total": 9123,
- "news": 295,
+ "generated": "2026-12-30 10:41",
+ "seconds": 1452,
+ "total": 9259,
+ "news": 292,
  "sources": [
   {
    "key": "eslite",
@@ -45,7 +45,7 @@
    "name": "五大唱片",
    "type": "唱片行",
    "home": "https://www.5music.com.tw/",
-   "count": 156,
+   "count": 135,
    "errors": 0,
    "down": ""
   },
@@ -54,7 +54,7 @@
    "name": "爛調唱片",
    "type": "唱片行",
    "home": "https://www.rottenblues.com/",
-   "count": 408,
+   "count": 411,
    "errors": 0,
    "down": ""
   },
@@ -63,7 +63,7 @@
    "name": "THT 唱片",
    "type": "唱片行",
    "home": "https://www.thtrecords.com/",
-   "count": 736,
+   "count": 741,
    "errors": 0,
    "down": ""
   },
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1500,
+   "count": 1502,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2715,
+   "count": 2754,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1464,
+   "count": 1563,
    "errors": 0,
    "down": ""
   },
@@ -100,15 +100,15 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "vinylrecords",
    "name": "大韜黑膠",
    "type": "唱片行",
    "home": "https://vinylrecords.com.tw/",
-   "count": 809,
+   "count": 818,
    "errors": 0,
    "down": ""
   },
@@ -132,20 +132,20 @@
   }
  ],
  "status": {
-  "預購": 390,
-  "現貨": 5778,
-  "可訂購": 617,
-  "待確認": 17,
-  "缺貨": 2321
+  "預購": 393,
+  "現貨": 5935,
+  "可訂購": 626,
+  "待確認": 16,
+  "缺貨": 2289
  },
  "stale": 0,
  "formats": {
-  "vinyl": 7139,
-  "7inch": 177,
-  "cd": 1581,
-  "cassette": 226
+  "vinyl": 7271,
+  "7inch": 179,
+  "cd": 1580,
+  "cassette": 229
  },
- "verified": 9120,
+ "verified": 9248,
  "franchises": [
   "11只貓",
   "AKIRA",
@@ -181,6 +181,7 @@
   "七龍珠",
   "上伊那牡丹，醉姿如百合",
   "下村陽子",
+  "主播女孩重度依賴",
   "久石讓",
   "二十世紀電氣目錄",
   "五星物語 劇場版",
@@ -276,6 +277,7 @@
   "惡魔城",
   "惡魔戰士",
   "愉快動物餅大電影",
+  "戀姬無雙",
   "我們仍未知道那天所看見的花名",
   "我推的孩子",
   "我是小甜甜",
