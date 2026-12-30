@@ -31,6 +31,8 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --require-hashes --only-binary=:all: -r requirements.txt
+      - name: Self-check
+        run: python -m tests.test_matching
       - name: Collect data
         run: python -m tracker
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -63,6 +65,7 @@ jobs:
         run: |
           git config user.name "ost-radar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -I tracker/keep_newer.py "$RUNNER_TEMP/data"   # 抓取期間本機補抓的資料較新時保留
           for f in site/data/items.json site/data/items.csv site/data/meta.json site/data/news.json data/state.json; do
             cp "$RUNNER_TEMP/data/$f" "$f"
           done
@@ -154,3 +157,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # 部署完成後才檢查：有通路連續多天沒更新時讓這次執行失敗，GitHub 會寄信通知；網站已照常更新
+  freshness:
+    needs: deploy
+    if: ${{ !cancelled() && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -m tracker.check_fresh

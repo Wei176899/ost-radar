@@ -42,6 +42,9 @@ def market_fix(it):
 PAGE_CODE_RE = re.compile(r'"(?:gtin\d*|sku)"\s*:\s*"#?(\d{12,14})"')
 
 
+MUSIC_TYPE_RE = re.compile(r"(?<!V)CD|黑膠")
+
+
 class SourceDown(Exception):
     """通路被判定無法連線或已超過時間上限，後續請求直接略過。"""
 
@@ -68,6 +71,7 @@ class Source:
         self.fails = 0
         self.down = ""            # 非空字串 = 已停止此通路的原因
         self.partial = False      # 分類頁中途失敗：本次結果不完整，缺少的商品沿用上次資料
+        self.complete = False     # 已逐筆回查：沒出現的就是真的下架，不必保留
         self.deadline = float("inf")
 
     def set_budget(self, minutes: float) -> None:
@@ -122,6 +126,10 @@ class Source:
         return []
 
     def crawl(self) -> list[Item]:
+        return []
+
+    def recheck(self, ids: list[str]) -> list[Item]:
+        """直接以編號查詢沒出現在搜尋結果的舊商品（搜尋只涵蓋最新的一部分）。"""
         return []
 
     def fetch_barcodes(self, items: list[Item], codes: dict[str, str], limit: int) -> None:
@@ -400,12 +408,31 @@ class Ruten(Source):
     def search(self, q):
         rows = self.get(f"https://rtapi.ruten.com.tw/api/search/v3/index.php/core/prod?q={quote(q)}"
                         f"&type=direct&sort=new/dc&offset=1&limit={self.limit}").json().get("Rows", [])
-        ids = [r["Id"] for r in rows]
+        return self.details([r["Id"] for r in rows])
+
+    def recheck(self, ids):
+        # shortcut: 每次最多回查 4500 筆（約 3 分鐘），超過的只有 grace_days 寬限；在售商品超過此數時改為分日輪替
+        out, failed = [], len(ids) > 4500
+        for i in range(0, min(len(ids), 4500), 30):
+            try:
+                out += self.details(ids[i:i + 30])
+            except SourceDown:
+                failed = True
+                break
+            except Exception as e:  # noqa: BLE001  一批失敗不影響其他批
+                failed = True
+                self.log(f"  [露天] 回查失敗: {e}")
+        self.complete = not failed
+        return out
+
+    def details(self, ids: list[str]) -> list[Item]:
         out = []
         for i in range(0, len(ids), 30):
             detail = self.get("https://rtapi.ruten.com.tw/api/prod/v2/index.php/prod?id="
                               + ",".join(ids[i:i + 30])).json()
             for d in detail:
+                if d.get("Currency", "TWD") != "TWD":  # 跨境賣場標外幣且另計國際運費，無法比價
+                    continue
                 title = clean(d.get("ProdName"))
                 qty = to_int(d.get("StockQty")) or 0
                 ship = to_int(d.get("PreOrderShipDate"))
@@ -801,14 +828,25 @@ class FiveMusic(Source):
             m = re.search(r"條碼\s*(\d{8,14})", txt)
             if m:
                 it.barcode = norm_barcode(m.group(1))
-            if re.search(r"音樂類型\s*黑膠", txt):
-                it.fmt_hint = "vinyl"
+            m = re.search(r"音樂類型\s*(.*?)\s*唱片公司", txt)
+            kind = m.group(1) if m else ""
+            if kind and not MUSIC_TYPE_RE.search(kind):
+                it.fmt = ""  # 影碟、周邊：不收
+                continue
+            if "黑膠" in kind and it.fmt == "cd":
+                it.fmt = "vinyl"
+            m = re.search(r"特價\s*\$\s*([\d,]+)", txt)
+            it.price = to_int(m.group(1)) if m else None
             if "目前無現貨" in txt:
                 it.status = PRE if is_future(it.release) else OUT
-            elif "目前有現貨" in txt or "現貨供應" in txt:
-                it.status = STOCK
             elif is_future(it.release):
                 it.status = PRE
+            elif "目前有現貨" in txt or "現貨供應" in txt:
+                it.status = STOCK
+            elif "放入購物車" in txt:
+                it.status, it.note = ORDER, "可下單，是否有現貨以商品頁為準"
+            if it.status != PRE:
+                it.deadline = ""
         self.log(f"  [五大] 已複查 {n} 筆")
 
 

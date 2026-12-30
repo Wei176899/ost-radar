@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone, timedelta
@@ -117,8 +118,13 @@ def norm_date(s) -> str:
         return ""
 
 
+def last_day(iso: str) -> str:
+    """只有年月的日期（2027-01）以月底計，才能和完整日期比較。"""
+    return iso + "-31" if len(iso) == 7 else iso
+
+
 def is_future(iso: str) -> bool:
-    return bool(iso) and iso > TODAY.isoformat()
+    return bool(iso) and last_day(iso) > TODAY.isoformat()
 
 
 PREORDER_RE = re.compile(r"預購|預定|預約|予約|代訂|預計.{0,8}(?:出貨|發售|到貨)|Pre-?order", re.I)
@@ -149,3 +155,21 @@ def month_day(s: str, ref: date | None = None) -> str:
         if dt >= ref - timedelta(days=30):
             return dt.isoformat()
     return ""
+
+
+def dump_lines(obj) -> str:
+    """一筆資料一行的 JSON：仍是合法 JSON，但 git 只會記錄有變動的那幾行，repo 成長慢很多。"""
+    one = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
+    nl = "\n"
+    if isinstance(obj, list):
+        return "[" + nl + ("," + nl).join(one(v) for v in obj) + nl + "]" + nl
+    if isinstance(obj, dict):
+        parts = []
+        for k, v in obj.items():
+            if isinstance(v, dict) and len(v) > 20:  # 大型對照表（例如 state 的 items）逐筆換行
+                inner = ("," + nl).join(one(kk) + ":" + one(vv) for kk, vv in v.items())
+                parts.append(one(k) + ":{" + nl + inner + nl + "}")
+            else:
+                parts.append(one(k) + ":" + one(v))
+        return "{" + nl + ("," + nl).join(parts) + nl + "}" + nl
+    return one(obj) + nl

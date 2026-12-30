@@ -194,6 +194,7 @@
       ]
     },
     "BanG Dream!": {
+      "umbrella": true,
       "kind": "anime",
       "aliases": [
         "MyGO",
@@ -210,6 +211,7 @@
       ]
     },
     "新海誠": {
+      "umbrella": true,
       "kind": "studio",
       "aliases": [
         "新海誠",
@@ -223,6 +225,7 @@
       ]
     },
     "細田守": {
+      "umbrella": true,
       "kind": "studio",
       "aliases": [
         "細田守",
@@ -353,6 +356,7 @@
       "kind": "game",
       "aliases": [
         "薩爾達",
+        "塞爾達",
         "ZELDA",
         "ゼルダ"
       ]
@@ -501,6 +505,7 @@
       ]
     },
     "時空之鑰": {
+      "umbrella": true,
       "kind": "game",
       "aliases": [
         "時空之鑰",
@@ -519,6 +524,7 @@
       ]
     },
     "軌跡系列": {
+      "umbrella": true,
       "kind": "game",
       "aliases": [
         "空之軌跡",
@@ -539,6 +545,7 @@
       ]
     },
     "艾爾登法環": {
+      "umbrella": true,
       "kind": "game",
       "aliases": [
         "法環",

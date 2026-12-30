@@ -24,31 +24,14 @@ from . import news as news_mod, works as works_mod
 from .compare import group as group_offers
 from .classify import (KNOWN_ANIME_RE, FORMAT_LABEL, Franchises, detect_format, detect_kind, detect_sub, detect_tags,
                        disc_count, is_japanese, is_relevant)
-from .models import ORDER, OUT, PRE, SOURCE_META, STATUSES, STOCK, TODAY, TW, UNKNOWN, Item
+from .models import (ORDER, OUT, PRE, SOURCE_META, STATUSES, STOCK, TODAY, TW, UNKNOWN, Item,
+                     dump_lines, last_day)
 from .sources import SOURCES, Source, SourceDown
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE_PATH = ROOT / "data" / "state.json"
 OUT_DIR = ROOT / "site" / "data"
 CFG_PATH = Path(__file__).resolve().parent / "config.json"
-
-
-def dump_lines(obj) -> str:
-    """一筆資料一行的 JSON：仍是合法 JSON，但 git 只會記錄有變動的那幾行，repo 成長慢很多。"""
-    one = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
-    nl = "\n"
-    if isinstance(obj, list):
-        return "[" + nl + ("," + nl).join(one(v) for v in obj) + nl + "]" + nl
-    if isinstance(obj, dict):
-        parts = []
-        for k, v in obj.items():
-            if isinstance(v, dict) and len(v) > 20:  # 大型對照表（例如 state 的 items）逐筆換行
-                inner = ("," + nl).join(one(kk) + ":" + one(vv) for kk, vv in v.items())
-                parts.append(one(k) + ":{" + nl + inner + nl + "}")
-            else:
-                parts.append(one(k) + ":" + one(v))
-        return "{" + nl + ("," + nl).join(parts) + nl + "}" + nl
-    return one(obj) + nl
 
 
 def health_check(rows: list[dict], prev_rows: list[dict], log) -> bool:
@@ -74,7 +57,9 @@ def remember_checks(items: list[Item], state: dict, today: str) -> None:
     chk = state.setdefault("checks", {})
     for it in items:
         if it.verified and it.checked == today and SOURCES[it.source].verify is not Source.verify:
-            chk[it.key] = {"d": today, "st": it.status, "r": it.release, "bc": it.barcode,
+            old = chk.get(it.key, {})  # 售完商品由列表頁確認，沒有發售日與條碼，保留先前查到的
+            chk[it.key] = {"d": today, "st": it.status, "r": it.release or old.get("r", ""),
+                           "bc": it.barcode or old.get("bc", ""), "f": it.fmt,
                            "q": it.stock, "n": it.note, "dl": it.deadline, "p": it.price}
     for k in [k for k, v in chk.items() if days_ago(v.get("d", "")) > 45]:
         del chk[k]
@@ -85,10 +70,14 @@ def apply_checks(items: list[Item], state: dict, max_age: int) -> int:
     chk, n = state.get("checks", {}), 0
     for it in items:
         c = chk.get(it.key)
-        if it.verified or not c or days_ago(c.get("d", "")) > max_age:
+        if not c or days_ago(c.get("d", "")) > max_age:
             continue
         it.release = it.release or c.get("r", "")
         it.barcode = it.barcode or c.get("bc", "")
+        if it.verified:
+            continue
+        if it.price is None:  # 列表沒有價格與格式的通路（五大）
+            it.price, it.fmt = c.get("p"), c.get("f", it.fmt)
         it.deadline = it.deadline or c.get("dl", "")
         # 暫定狀態的通路：列表顯示可下單時，不套用舊的「缺貨」結果
         tentative = SOURCES[it.source].tentative and c.get("st") != OUT
@@ -159,7 +148,7 @@ def classify(it: Item, fr: Franchises) -> bool:
     return True
 
 
-def collect_source(src: Source, queries: list[str], fr: Franchises, log) -> tuple[dict[str, Item], int]:
+def collect_source(src: Source, queries: list[str], fr: Franchises, log, known: list[str] = ()) -> tuple[dict[str, Item], int]:
     found: dict[str, Item] = {}
     errors = 0
     name = SOURCE_META[src.key]["name"]
@@ -194,6 +183,9 @@ def collect_source(src: Source, queries: list[str], fr: Franchises, log) -> tupl
             log(f"  [{name}] 分類頁沒有結果，60 秒後重試")
             time.sleep(60)
             src.fails = 0
+        if time.monotonic() > src.deadline:
+            src.partial = True  # 沒抓完：缺少的商品不能當成下架
+            log(f"  [{name}] 分類頁超過時間上限，未抓到的商品沿用上次資料")
     for n, q in enumerate(queries, 1):
         if src.down or time.monotonic() > src.deadline:
             src.down = src.down or "超過時間上限"
@@ -208,19 +200,28 @@ def collect_source(src: Source, queries: list[str], fr: Franchises, log) -> tupl
             log(f"  [{name}] 「{q}」失敗: {e}")
         if n % 40 == 0:
             log(f"  [{name}] {n}/{len(queries)}，目前 {len(found)} 筆")
+    if found and not src.down:
+        try:
+            before = len(found)
+            take(src.recheck([k.split(":", 1)[1] for k in known if k not in found]), "回查")
+            if len(found) > before:
+                log(f"  [{name}] 回查舊商品，仍在販售 {len(found) - before} 筆")
+        except Exception as e:  # noqa: BLE001
+            errors += 1
+            log(f"  [{name}] 回查失敗: {e}")
     return found, errors
 
 
 def apply_history(items: list[Item], state: dict, now: str) -> None:
     seen = state.setdefault("items", {})
-    first_run = not seen
+    ran_before = {k.split(":", 1)[0] for k in seen}  # 新加入的通路，第一次不把整間店標成 NEW
     today = now[:10]
     for it in items:
         old = seen.get(it.key)
         events = []
         if old is None:
             it.first_seen = now
-            if not first_run:
+            if it.source in ran_before:
                 events.append("NEW")
                 if it.status == PRE:
                     events.append("開放預購")
@@ -295,9 +296,10 @@ def carry_forward(rows: list[dict], prev_rows: list[dict], state: dict, prev_met
         s = r.get("s")
         if r.get("id") in have or s not in SOURCES or s not in ran:
             continue
-        ck = (r.get("ck") or seen.get(r["id"], {}).get("last_seen") or fallback)[:10]
-        age = days_ago(ck)
-        if age > drop or (s not in down and (s not in flaky or age > grace)):
+        last_seen = seen.get(r["id"], {}).get("last_seen")
+        ck = (r.get("ck") or last_seen or fallback)[:10]
+        age, gone = days_ago(ck), days_ago(last_seen or ck)  # 狀態確認日與最後出現日不同：保留與否看後者
+        if gone > drop or (s not in down and (s not in flaky or gone > grace)):
             continue
         r = {k: v for k, v in r.items() if k not in ("g", "gn", "best", "pick")}
         r["ck"] = ck
@@ -313,7 +315,7 @@ def settle_status(rows: list[dict], today: str) -> None:
     """跨通路一致性：已過預定發售日一週、且今天沒有重新確認的預購，改為待確認。"""
     cutoff = (TODAY - timedelta(days=7)).isoformat()
     for r in rows:
-        if r.get("st") == PRE and r.get("r") and r["r"] < cutoff and not (r.get("v") and r.get("ck") == today):
+        if r.get("st") == PRE and r.get("r") and last_day(r["r"]) < cutoff and not (r.get("v") and r.get("ck") == today):
             r["st"] = UNKNOWN
             r["n"] = r.get("n") or "已過預定發售日，出貨狀態待確認"
 
@@ -366,7 +368,11 @@ def main():
     results: dict[str, Item] = {}
     errors: dict[str, int] = {}
     with ThreadPoolExecutor(max_workers=len(srcs) or 1) as ex:
-        futs = {s.key: ex.submit(collect_source, s, plans[s.key], fr, log) for s in srcs}
+        # 最近 30 天出現過的商品，新的在前；搜尋沒找到的由通路逐筆回查
+        known = sorted((k for k, v in state.get("items", {}).items() if days_ago(v.get("last_seen", "")) <= 30),
+                       key=lambda k: state["items"][k]["last_seen"], reverse=True)
+        futs = {s.key: ex.submit(collect_source, s, plans[s.key], fr, log,
+                                 [k for k in known if k.startswith(s.key + ":")]) for s in srcs}
         for k, fut in futs.items():
             found, err = fut.result()
             errors[k] = err
@@ -414,6 +420,8 @@ def main():
     reused = apply_checks(items, state, int(cfg.get("check_reuse_days", 7)))
     if reused:
         log(f"沿用近期複查結果 {reused} 筆")
+    dropped = {it.key for it in items if not it.fmt}  # 商品頁確認不是唱片（影碟、周邊）
+    items = [it for it in items if it.fmt]
     for it in items:
         it.checked = it.checked or today  # 未複查：以本次在列表上看到的日期為準
     apply_history(items, state, now)
@@ -431,11 +439,11 @@ def main():
     state["last_run"] = now
     rows = [to_row(i) for i in items]
     prev_meta = load_json(OUT_DIR / "meta.json", {})
-    prev_rows = load_json(OUT_DIR / "items.json", [])
+    prev_rows = [r for r in load_json(OUT_DIR / "items.json", []) if r["id"] not in dropped]
     down = {s.key: s.down for s in srcs if s.down}
     kept = carry_forward(rows, prev_rows, state, prev_meta, cfg,
                          down=set(down), ran={s.key for s in srcs},
-                         flaky={s.key for s in srcs if errors.get(s.key) or s.partial or not s.catalog})
+                         flaky={s.key for s in srcs if s.partial or not s.complete and (errors.get(s.key) or not s.catalog)})
     if kept:
         log(f"沿用上次資料 {len(kept)} 筆" + ("：" + "、".join(
             f"{SOURCE_META[k]['name']}（{v}）" for k, v in down.items()) if down else ""))
@@ -445,6 +453,9 @@ def main():
         rows += [r for r in prev_rows if r.get("s") not in enabled and r.get("s") in cfg_on]
     all_keys = cfg_on if args.merge else enabled
     prev_src = {x["key"]: x for x in prev_meta.get("sources", [])}
+    for r in rows:  # 沿用的舊資料帶有上次補上的作品名，分組前先還原
+        if r["fr"] and r["fr"] not in fr.names:
+            r["fr"] = ""
     group_offers(rows, markets={k for k, c in SOURCES.items() if c.marketplace})  # 比價分組（含沿用的舊資料）
     for r in rows:  # 價格變動過的商品附上歷史（含本次沿用的舊資料）
         ph = state["items"].get(r["id"], {}).get("ph", [])
@@ -474,6 +485,8 @@ def main():
         "verified": count(lambda r: r["v"]),
         "franchises": sorted({r["fr"] for r in rows if r.get("fr")}),
         "links": cfg.get("links", []),
+        "aliases": {k: d["aliases"] for k, d in cfg.get("franchises", {}).items()  # 網站搜尋用
+                    if d.get("kind") != "studio" and not d.get("umbrella")},  # 底下有多部作品的不展開
     }
     (OUT_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     log(f"\n完成（{meta['seconds']} 秒）：{len(items)} 筆｜{meta['status']}｜{meta['formats']}｜"

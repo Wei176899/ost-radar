@@ -2,7 +2,8 @@
 
 配對順序：
 1. 國際條碼與格式相同 → 同一商品（品名寫法不同也算）；兩邊都有條碼但不同 → 不同商品
-2. 品名正規化後的關鍵詞相似（Jaccard），且格式、張數、版本（彩膠 / 一般）不衝突
+2. 品名正規化後的關鍵詞相似（Jaccard），且格式、張數、版本（彩膠 / 一般）不衝突；
+   最相似的先配，且合併後整組仍不可有互相衝突的成員（A≈B、B≈C 不代表 A≈C）
 """
 from __future__ import annotations
 
@@ -10,7 +11,9 @@ import hashlib
 import unicodedata
 from datetime import date, timedelta
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
+
+from .classify import is_western
 
 # 店家裝飾與促銷字眼：比對時忽略
 NOISE_RE = re.compile(
@@ -76,6 +79,19 @@ def edition_tier(title: str) -> str:
     return ""
 
 
+def traits(r: dict) -> dict[str, set]:
+    """整組必須一致的特徵；空集合表示品名沒寫，不算衝突。"""
+    one = lambda v: {v} if v else set()  # noqa: E731
+    m = DISCS_RE.search(r["t"])
+    return {"bc": one(r["bc"] if len(r.get("bc") or "") >= 11 else ""), "discs": one(m and m.group(1)),
+            "edition": one(edition(r["t"])), "tier": one(edition_tier(r["t"])), "fr": one(r.get("fr")),
+            "shop": one(r["s"] if r["s"] not in MARKETS else "")}
+
+
+def clash(a: dict[str, set], b: dict[str, set]) -> bool:
+    return bool(a["shop"] & b["shop"]) or any(a[k] and b[k] and not a[k] & b[k] for k in a if k != "shop")
+
+
 MARKETS: set[str] = set()  # 拍賣通路：同一商品常有多位賣家，可在同通路內合併
 
 
@@ -117,6 +133,7 @@ def group(rows: list[dict], threshold: float = 0.62, markets: set[str] | None = 
     MARKETS.update(markets or ())
     n = len(rows)
     parent = list(range(n))
+    group_traits = [traits(r) for r in rows]
 
     def find(x):
         while parent[x] != x:
@@ -128,6 +145,7 @@ def group(rows: list[dict], threshold: float = 0.62, markets: set[str] | None = 
         ra, rb = find(a), find(b)
         if ra != rb:
             parent[rb] = ra
+            group_traits[ra] = {k: v | group_traits[rb][k] for k, v in group_traits[ra].items()}
 
     # 1) 條碼
     by_code: dict[tuple[str, str], int] = {}
@@ -141,6 +159,7 @@ def group(rows: list[dict], threshold: float = 0.62, markets: set[str] | None = 
     for i, ts in enumerate(toks):
         for t in ts:
             index[t].append(i)
+    pairs = []
     for i, ts in enumerate(toks):
         if len(ts) < 3:
             continue
@@ -158,7 +177,10 @@ def group(rows: list[dict], threshold: float = 0.62, markets: set[str] | None = 
             tj = toks[j]
             sim = len(ts & tj) / len(ts | tj)
             if sim >= threshold:
-                union(i, j)
+                pairs.append((-sim, i, j))
+    for _, i, j in sorted(pairs):
+        if not clash(group_traits[find(i)], group_traits[find(j)]):
+            union(i, j)
 
     groups: dict[int, list[int]] = defaultdict(list)
     for i in range(n):
@@ -172,7 +194,13 @@ def group(rows: list[dict], threshold: float = 0.62, markets: set[str] | None = 
         rank = {"現貨": 0, "預購": 1, "可訂購": 2}
         best = min(buyable, key=lambda i: (rank.get(rows[i]["st"], 3), rows[i]["p"]), default=None) if buyable else None
         low = min((rows[i]["p"] for i in buyable), default=None)
+        kinds = Counter(rows[i]["k"] for i in members if rows[i]["k"] != "other").most_common(2)
+        jp = any(rows[i]["jp"] and rows[i].get("fr") for i in members)  # 只有追蹤中的作品才夠可靠，能推及整組
         for i in members:
+            rows[i].pop("pick", None)
+            rows[i]["jp"] = rows[i]["jp"] or (jp and not is_western(rows[i]["t"]))  # 同一商品的分類應一致
+            if rows[i]["k"] == "other" and kinds and (len(kinds) == 1 or kinds[0][1] > kinds[1][1]):
+                rows[i]["k"] = kinds[0][0]
             rows[i]["g"] = gid
             rows[i]["gn"] = len(members)
             rows[i]["best"] = bool(len(members) > 1 and low is not None and i in buyable and rows[i]["p"] == low)

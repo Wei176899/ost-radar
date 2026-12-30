@@ -20,7 +20,7 @@ def _is_cassette(t: str) -> bool:
     return bool(CASSETTE_STRONG_RE.search(t) or (CASSETTE_WEAK_RE.search(t) and MUSIC_WORD_RE.search(t)))
 SEVEN_RE = re.compile(r"7\s?吋|7\s?寸|7\s?(?:\"|”|″|''|inch|インチ)|\b7inch\b|EP黑膠|單曲黑膠|7\" Vinyl", re.I)
 VINYL_RE = re.compile(
-    r"黑膠|彩膠|膠唱片|畫膠|\bLPs?\b|\d\s?LP|LP盤|レコード|アナログ|vinyl|10\s?吋|12\s?吋|12\"|10\"|Picture Disc", re.I)
+    r"黑膠|彩膠|膠唱片|畫膠|(?<![A-Za-z])LPs?(?![A-Za-z])|LP盤|レコード|アナログ|vinyl|10\s?吋|12\s?吋|12\"|10\"|Picture Disc", re.I)
 CD_RE = re.compile(r"(?<![A-Z])CD(?![A-Z])|\dCD|SACD|UHQCD|Blu-spec|BSCD2|SHM-CD|光碟|コンパクトディスク", re.I)
 MULTI_CD_RE = re.compile(r"(?<![A-Za-z0-9])(?:[2-9]|1\d)\s?CDs?(?![A-Za-z])", re.I)
 LP_SIZE_RE = re.compile(r"LP\s?(?:size|サイズ|尺寸)[^)）】]*|黑膠尺寸", re.I)
@@ -77,6 +77,9 @@ KNOWN_ANIME_RE = re.compile(r"ガッチャマン|科学忍者隊|王立宇宙軍
 
 def detect_kind(text: str, franchise_kind: str | None, fallback: str = "anime") -> str:
     """anime / game / movie / other"""
+    # 先看是哪部作品；作品是動畫時，品名或通路分類裡的「遊戲」字眼不算數
+    if franchise_kind == "anime" and ANIME_RE.search(text):
+        return "anime"
     if franchise_kind == "game" or GAME_RE.search(text) or KNOWN_GAME_RE.search(text):
         return "game"
     if franchise_kind in ("anime", "studio") or ANIME_RE.search(text) or KNOWN_ANIME_RE.search(text):
@@ -133,8 +136,9 @@ EXCLUDE_RE = re.compile(
     r"遊戲片|遊戲卡|主機|手把|Switch\s?(?:主機|遊戲)|PS[45]\s?(?:主機|遊戲)|中文版(?!.*(?:原聲|LP|黑膠))|"
     r"(?<![附贈])(?:鑰匙扣|钥匙扣)(?!.{0,4}特典)|key ?chain|keyring|Finger Puppet|\bMascot\b(?! Agency)|Pin Badge|Charm (?:Set|Gacha)|Tape Charm|"
     r"Vinyl Pouch|Index Label|Cassette Label|\bController\b|雷射影碟|鐳射(?:激光)?大碟|laser ?disc|(?<![A-Za-z])LD(?![A-Za-z])|"
-    r"車載|车载|Gorillaz",
+    r"車載|车载|Gorillaz|Carddass|冰箱貼|相紙|抱枕|午安枕",
     re.I)
+VIDEO_RE = re.compile(r"(?<![A-Za-z])(?:BD|UHD|Blu-?ray)(?![A-Za-z])", re.I)
 # 相關性判斷用：「遊戲」是常見中文詞（一場遊戲一場夢），需搭配音樂字眼
 ACG_STRONG_RE = re.compile(
     ANIME_RE.pattern + "|" + GAME_RE.pattern.replace("遊戲|", "遊戲(?:原聲|音樂|配樂|主題|歌曲|原創|精選)|", 1)
@@ -148,10 +152,15 @@ JP_WORK_RE = re.compile(
     r"我的英雄學院|Zelda|Pokemon|Pokémon|Persona|Yakuza|人中之龍|Silent Hill|沉默之丘|"
     r"逆轉裁判|Ace Attorney|天氣之子|鈴芽|Kajiura|Kanno|Uematsu|Shimomura|Sakimoto|"
     r"FAIRY TAIL|妖精的尾巴|KANON|Atelier|鍊金工房|聖鬥士|Saint Seiya|北斗之拳|奇天烈|"
-    r"崎元仁|Mitsuda|Meguro|Sawano|澤野弘之|Ryuichi Sakamoto|坂本龍一|Anime Limited|Milan Records", re.I)
+    r"崎元仁|Mitsuda|Meguro|Sawano|澤野弘之|Ryuichi Sakamoto|坂本龍一|Anime Limited|Milan Records|"
+    r"死亡擱淺|Death Stranding|歧路旅人|Octopath|復活邪神|Romancing SaGa|Fate ?/|三國無雙|Dynasty Warriors|"
+    r"街頭快打|Final Fight|魔兵驚天錄|Bayonetta|銀河戰士|Metroid|實感賽車|Ridge Racer|忍者外傳|Ninja Gaiden|"
+    r"Splatterhouse|Donkey Kong|Ghostwire|Viewtiful Joe|隻狼|Sekiro|緋夜傳奇|Tales of (?:Berseria|Arise|the Abyss)|"
+    r"越南大戰|Metal Slug|Klonoa|Another Eden|日劇|Drive My Car|Cagnet|Patlabor|FLCL|OST Akira|Modest Heroes|"
+    r"Ginga Tetsudou|DYNAZENON|Violent Cop|Kenji Kawai|川井憲次|犬夜叉|Inu ?yasha|米津玄師|VOCALOID|Edgerunners|邊緣行者", re.I)
 WESTERN_RE = re.compile(
     r"Disney|迪士尼|Pixar|皮克斯|DreamWorks|夢工廠|Marvel|漫威|Minions|小小兵|神偷奶爸|Frozen|冰雪奇緣|"
-    r"Moana|海洋奇緣|Arcane|奧術|Grinch|鬼靈精|Seuss|Hasbro|Transformers|變形金剛|Cyberpunk|電馭叛客|"
+    r"Moana|海洋奇緣|Arcane|奧術|Grinch|鬼靈精|Seuss|Hasbro|Transformers|變形金剛|Cyberpunk(?!.{0,4}Edgerunners)|電馭叛客(?!.{0,4}邊緣行者)|"
     r"KPOP|獵魔女團|Simpsons|辛普森|Shrek|史瑞克|Spider-Verse|蜘蛛人|Looney|Hanna-Barbera|"
     r"Nightmare Before|聖誕夜驚魂|Trolls|魔髮精靈|Peanuts|史努比|Snoopy|Fantastic Beasts|Harry Potter|"
     r"哈利波特|Star Wars|星際大戰|Minecraft|Hollow Knight|Stray|Syberia|Last of Us|最後生還者|"
@@ -191,6 +200,8 @@ def is_relevant(title: str, extra: str, fr: Franchises, *, is_ost: bool = False,
     """title = 品名；extra = 商品描述（只當輔助證據）；is_ost = 通路分類就是原聲帶。"""
     if EXCLUDE_RE.search(title):
         return False
+    if VIDEO_RE.search(title) and not any(p.search(title) for p in (CD_RE, VINYL_RE, MUSIC_WORD_RE)):
+        return False  # 只有影碟；「CD+BD」是附影碟的唱片，要保留
     if not (ANY_MEDIA_RE.search(title) or fmt_hint):
         return False
     if not detect_format(title, fmt_hint):

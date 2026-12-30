@@ -16,3 +16,6 @@ credentials*.json
 
 # 部署時產生的封面縮圖（GitHub Actions 快取保存）
 site/img/
+
+# 本機排程專用的獨立副本（local-refresh.bat 自動建立）
+.refresh/

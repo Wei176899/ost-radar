@@ -49,15 +49,21 @@
   };
 
   /* ------------------------------------------------------------ data */
+  // 搜尋比對前先統一寫法：全形半形、大小寫、繁簡日漢字；_q 再去掉空白與標點（「7 吋」＝「7吋」）
+  const FOLD = new Map((window.FOLD || "").match(/../gu)?.map((p) => [p[0], p[1]]));
+  const fold = (s) => s.normalize("NFKC").toLowerCase().replace(/[の\u3400-\u9fff]/g, (c) => FOLD.get(c) || c);
+  const squash = (s) => s.replace(/[^\p{L}\p{N}|]+/gu, "");
   async function load() {
     const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [items, news, meta, thumbs] = await Promise.all([
       get("data/items.json"), get("data/news.json"), get("data/meta.json"), get("img/map.json")]);
-    ITEMS = items || []; NEWS = news || []; META = meta || {};
+    if (!Array.isArray(items) || !items.length) throw new Error("items");  // 失敗要講清楚，不能顯示成「沒有商品」
+    ITEMS = items; NEWS = news || []; META = meta || {};
     (META.sources || []).forEach((s) => { SRC[s.key] = s; if (s.type === "拍賣") MARKET.add(s.key); });
     const map = thumbs || {};
     ITEMS.forEach((it, i) => {
-      it._i = i; it._q = `${it.t} ${it.fr || ""} ${it.sl || ""} ${FMT[it.f] || ""} ${it.bc || ""}`.toLowerCase();
+      it._i = i; it._t = fold(`${it.t} | ${it.fr || ""} ${(META.aliases?.[it.fr] || []).join(" ")} | ${it.sl || ""} | ${FMT[it.f] || ""} | ${it.bc || ""}`);
+      it._q = squash(it._t);
       BY_ID.set(it.id, it);
       const m = map[it.id];
       if (m === 0) it.i = "";                              // 通路的「無圖片」佔位圖
@@ -145,11 +151,16 @@
 
   /* ------------------------------------------------------------ 收藏與瀏覽紀錄（存在本機） */
   // 收藏時記下當時的狀態與價格，之後比對就能提醒「補貨」「降價」「售完」
-  let FAV = store.get("ost-fav", {});
-  if (!FAV || typeof FAV !== "object" || Array.isArray(FAV)) FAV = {};
+  let FAV = {};
   const isFav = (id) => Object.hasOwn(FAV, id);
   const snap = (it) => ({ t: it.t, p: it.p ?? null, st: it.st, s: it.s, u: it.u, img: it.th || it.i || "", at: TODAY, vs: it.st, vp: it.p ?? null });
+  // 其他分頁可能剛改過收藏：寫入前先讀最新的，才不會整份蓋掉
+  function syncFav() {
+    const v = store.get("ost-fav", {});
+    FAV = v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  }
   function toggleFav(id) {
+    syncFav();
     const it = BY_ID.get(id);
     if (isFav(id)) delete FAV[id];
     else if (it) FAV[id] = snap(it);
@@ -196,6 +207,7 @@
   }
   function openCollection({ push = true } = {}) {
     if ($("#sheet").hidden) lastFocus = document.activeElement;
+    syncFav();
     const favs = Object.entries(FAV).sort((a, b) => (b[1].at || "").localeCompare(a[1].at || ""));
     const favHtml = favs.map(([id, f]) => {
       const it = BY_ID.get(id);
@@ -430,8 +442,9 @@
   }
 
   /* 搜尋：先找完全包含的；全站都找不到時，才載入 MiniSearch 找相近的寫法（錯字、譯名差一兩個字） */
-  let fuzzy = null, fuzzyFor = "", index = null;  // fuzzy：商品 id → 相關度
-  const textHit = (it) => F.q.toLowerCase().split(/\s+/).every((w) => it._q.includes(w));
+  let fuzzy = null, fuzzyFor = null, index = null, qWords = [];  // fuzzy：商品 id → 相關度
+  const textHit = (it) => qWords.length > 0 && qWords.every((w) => it._q.includes(w));
+  let building = null;
   const loading = {};
   const loadScript = (src) => (loading[src] ||= new Promise((ok, fail) => {
     const s = document.createElement("script");
@@ -439,23 +452,24 @@
     document.head.append(s);
   }));
   // 英數以單字切，中日文以相鄰兩字切
-  const terms = (s) => (s.normalize("NFKC").toLowerCase().match(/[a-z0-9]+|[\u3040-\u30ff\u4e00-\u9fff]+/g) || [])
+  const terms = (s) => (s.match(/[a-z0-9]+|[\u3040-\u30ff\u4e00-\u9fff]+/g) || [])
     .flatMap((w) => (/^[a-z0-9]/.test(w) || w.length < 3 ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2))));
   function updateFuzzy() {
     if (F.q === fuzzyFor) return;
-    fuzzy = null; fuzzyFor = F.q;
+    fuzzy = null; fuzzyFor = F.q; qWords = fold(F.q).split(/\s+/).map(squash).filter(Boolean);
     if (F.q.length < 2 || /^\d+$/.test(F.q) || ITEMS.some(textHit)) return;  // 條碼不做相近比對
-    if (!window.MiniSearch) {
+    if (!index) {                                                         // 分批建立索引，不卡住畫面；完成後再找一次
       const q = F.q;
-      loadScript("assets/vendor/minisearch.js").then(() => { if (F.q === q) { fuzzyFor = ""; applyFilters({ anchor: false }); } }, () => {});
+      building ||= loadScript("assets/vendor/minisearch.js").then(async () => {
+        const m = new MiniSearch({ fields: ["_t"], tokenize: terms, searchOptions: { fuzzy: (t) => (/^[a-z]{4,}$/.test(t) ? 0.25 : false) } });
+        await m.addAllAsync(ITEMS, { chunkSize: 300 });
+        index = m;
+      });
+      building.then(() => { if (F.q === q) { fuzzyFor = null; applyFilters({ anchor: false }); } }, () => { building = null; });
       return;
     }
-    if (!index) {
-      index = new MiniSearch({ fields: ["_q"], tokenize: terms, searchOptions: { fuzzy: (t) => (/^[a-z]{4,}$/.test(t) ? 0.25 : false) } });
-      index.addAll(ITEMS);
-    }
-    const need = new Set(terms(F.q)).size / 2;                            // 至少一半的詞要對得上
-    const hits = index.search(F.q).filter((r) => new Set(r.queryTerms).size >= need);
+    const fq = fold(F.q), need = new Set(terms(fq)).size / 2;             // 至少一半的詞要對得上
+    const hits = index.search(fq).filter((r) => new Set(r.queryTerms).size >= need);
     if (hits.length) fuzzy = new Map(hits.map((r) => [r.id, r.score]));
   }
   const ORDER = { 預購: 0, 現貨: 1, 可訂購: 2, 待確認: 3, 缺貨: 4 };
@@ -463,8 +477,8 @@
     smart: (a, b) => ((b.fl || []).length > 0) - ((a.fl || []).length > 0) || ORDER[a.st] - ORDER[b.st] || MARKET.has(a.s) - MARKET.has(b.s) || (b.v - a.v) || (b.r || "").localeCompare(a.r || ""),
     release: (a, b) => (b.r || "").localeCompare(a.r || ""),
     first: (a, b) => (b.fs || "").localeCompare(a.fs || "") || a._i - b._i,
-    priceAsc: (a, b) => (a.p ?? 1e9) - (b.p ?? 1e9),
-    priceDesc: (a, b) => (b.p ?? -1) - (a.p ?? -1),
+    priceAsc: (a, b) => (a.p || 1e9) - (b.p || 1e9),
+    priceDesc: (a, b) => (b.p || -1) - (a.p || -1),
   };
 
   function counts(dim, keyFn) {
@@ -632,6 +646,7 @@
 
   function bindCatalog() {
     readURL();
+    F.q ||= $("#q").value.trim() || $("#heroQ").value.trim();   // 資料載入前就先打好的字
     $("#q").value = F.q; $("#sortSel").value = F.sort;
     $("#onlyJp").checked = F.onlyJp; $("#hideOut").checked = F.hideOut; $("#onlyVerified").checked = F.onlyVer;
     const frs = (META.franchises || []).slice().sort((a, b) => a.localeCompare(b, "zh-Hant"));
@@ -651,7 +666,8 @@
     $("#frSel").value = F.fr;
 
     let t;
-    $("#q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value.trim(); applyFilters(); }, 180); });
+    const onType = (e) => { clearTimeout(t); if (e.isComposing) return; t = setTimeout(() => { F.q = e.target.value.trim(); applyFilters(); }, 180); };
+    ["input", "compositionend"].forEach((n) => $("#q").addEventListener(n, onType));  // 注音、拼音選字完成才搜尋
     $("#chSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; F.ch = b.dataset.v; F.src.clear(); applyFilters(); });
     $("#fmtSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; F.fmt = b.dataset.v; applyFilters(); });
     [["#statusChips", "st"], ["#kindChips", "kind"], ["#srcChips", "src"], ["#tagChips", "tag"]].forEach(([s, k]) =>
@@ -806,7 +822,7 @@
     // 比價：同一商品的所有報價，可購買者依價格排序
     const oi = offerInfo(it);
     const offers = oi.all.slice().sort((a, b) =>
-      (BUYABLE.has(b.st) - BUYABLE.has(a.st)) || (a.p ?? 1e9) - (b.p ?? 1e9));  // 可購買者依價格由低到高
+      (BUYABLE.has(b.st) - BUYABLE.has(a.st)) || (a.p || 1e9) - (b.p || 1e9));  // 可購買者依價格由低到高
     const cmpHtml = oi.stores > 1 ? `<div class="sb-cmp"><h4>比價<small>${oi.stores} 家・${oi.all.length} 筆</small></h4>
       <ol>${offers.map((o) => {
         const low = oi.low != null && o.p === oi.low && BUYABLE.has(o.st) && o.p >= 250;
@@ -906,7 +922,11 @@
     lastFocus?.focus?.({ preventScroll: true });
   }
   function bindSheet() {
-    addEventListener("popstate", () => { if (!$("#sheet").hidden) closeSheet({ fromPop: true }); });
+    addEventListener("popstate", () => {
+      const it = BY_ID.get(new URLSearchParams(location.search).get("item"));
+      if (!$("#sheet").hidden) closeSheet({ fromPop: true });
+      else if (it) openSheet(it, { push: false });                         // 按「下一頁」回到剛才的商品
+    });
     // 手機：在詳細頁頂端往下滑即可關閉
     const card = $(".sheet-card");
     let y0 = null, dy = 0;
@@ -1078,11 +1098,21 @@
     renderHero(); renderTicker(); renderUpcoming(); renderPulse(); renderNews(); renderStores();
     bindCatalog(); bindSheet();
     addEventListener("popstate", writeURL);
-    updateFavBadge();
+    syncFav(); updateFavBadge();
     $("#favBtn").addEventListener("click", () => openCollection());
     const params = new URLSearchParams(location.search);
     const hit = params.get("item") && BY_ID.get(params.get("item"));
     if (hit) openSheet(hit, { push: false });
     else if (params.get("view") === "fav") openCollection({ push: false });
+    else if (params.get("item")) {
+      const u = new URL(location.href); u.searchParams.delete("item"); history.replaceState(history.state, "", u);
+      toast("這件商品已不在資料中，可能已售出或下架");
+    }
+  }).catch((e) => {
+    console.error(e);
+    ["#resultLine", "#upcomingRail", "#pulseGrid", "#newsList"].forEach((s) => ($(s).innerHTML = ""));
+    $("#grid").innerHTML = `<div class="empty" role="alert"><div class="bubble"><b>資料載入失敗</b>可能是網路不穩，請重新整理再試一次。</div>
+      <div class="empty-acts"><button type="button" class="btn primary" id="reloadBtn">重新整理</button></div></div>`;
+    $("#reloadBtn").addEventListener("click", () => location.reload());
   });
 })();

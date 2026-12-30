@@ -1,35 +1,41 @@
 @echo off
-rem 補抓雲端（海外 IP）連不上的通路，合併到最新資料後推送；推送後 GitHub Actions 會自動重新部署網站。
-rem 建議在雲端每日更新之後執行（排程常延遲到中午），例如以工作排程器每天 14:00 執行一次。
+rem Refresh the shops the cloud runner (overseas IP) cannot reach, merge into the latest data and push; the push redeploys the site.
+rem Runs in a private clone (.refresh): never touches files being edited, never pushes unfinished code.
 chcp 65001 >nul
 cd /d "%~dp0"
-set LOG=data\local-refresh.log
-rem 累加不覆寫，才查得到前幾次的中斷原因（每次約 0.5 KB）；只有開頭、沒有 OK 或 FAILED 的就是中途被中斷
-echo ==== %date% %time% >> %LOG%
+set LOG=%CD%\data\local-refresh.log
+set PY=%CD%\.venv\Scripts\python
+rem Log is appended. An entry with neither OK nor FAILED was interrupted.
+echo ==== %date% %time% >> "%LOG%"
 
-rem 上次若中途被中斷，會留下未完成的 rebase 或未提交的資料檔，不清掉就再也 pull 不了（只還原程式產生的資料）
-git rebase --abort >nul 2>&1
-git checkout -q HEAD -- site/data data/state.json >> %LOG% 2>&1 || goto fail
-git pull -q --rebase -X theirs origin main >> %LOG% 2>&1 || goto fail
-rem 資料一律以雲端最新版為底（本機尚未推送的提交若帶著舊資料，rebase 時不能蓋掉雲端的更新）
-git checkout origin/main -- site/data data/state.json >> %LOG% 2>&1 || goto fail
-.venv\Scripts\python -u -m tracker --only myacg --merge --no-news >> %LOG% 2>&1 || goto fail
-.venv\Scripts\python -c "import json; [json.load(open(f, encoding='utf-8')) for f in ('site/data/items.json', 'site/data/meta.json', 'data/state.json')]" >> %LOG% 2>&1 || goto fail
+if not exist .refresh\.git (
+  for /f "delims=" %%u in ('git remote get-url origin') do git clone -q "%%u" .refresh >> "%LOG%" 2>&1 || goto fail
+)
+for /f "delims=" %%n in ('git config user.name') do git -C .refresh config user.name "%%n"
+for /f "delims=" %%n in ('git config user.email') do git -C .refresh config user.email "%%n"
+cd .refresh || goto fail
 
-git add site/data data/state.json
-git diff --cached --quiet && goto done
-git commit -q -m "chore(data): local refresh %date:~-10%" >> %LOG% 2>&1 || goto fail
+rem A rejected push means the cloud updated meanwhile: start over from the newest data instead of merging text.
 for /l %%i in (1,1,3) do (
-  git pull -q --rebase -X theirs origin main >> %LOG% 2>&1 && git push -q origin HEAD:main >> %LOG% 2>&1 && goto done
-  git rebase --abort >nul 2>&1
+  call :refresh && goto done
   timeout /t 15 /nobreak >nul
 )
-goto fail
-
-:done
-echo OK %time% >> %LOG%
-exit /b 0
 
 :fail
-echo FAILED %time% >> %LOG%
+echo FAILED %time% >> "%LOG%"
 exit /b 1
+
+:done
+echo OK %time% >> "%LOG%"
+exit /b 0
+
+:refresh
+del /q .git\index.lock 2>nul
+git fetch -q origin main >> "%LOG%" 2>&1 || exit /b 1
+git reset -q --hard origin/main >> "%LOG%" 2>&1 || exit /b 1
+"%PY%" -u -m tracker --only myacg --merge --no-news >> "%LOG%" 2>&1 || exit /b 1
+git add site/data data/state.json
+git diff --cached --quiet && exit /b 0
+git commit -q -m "chore(data): local refresh %date:~-10%" >> "%LOG%" 2>&1 || exit /b 1
+git push -q origin HEAD:main >> "%LOG%" 2>&1
+exit /b %errorlevel%
