@@ -1,8 +1,8 @@
 {
- "generated": "2027-01-01 08:31",
- "seconds": 391,
- "total": 9259,
- "news": 292,
+ "generated": "2027-01-01 10:43",
+ "seconds": 1490,
+ "total": 9408,
+ "news": 290,
  "sources": [
   {
    "key": "eslite",
@@ -10,8 +10,8 @@
    "type": "書店電商",
    "home": "https://www.eslite.com/",
    "count": 292,
-   "errors": 0,
-   "down": ""
+   "errors": 176,
+   "down": "本次未取得資料"
   },
   {
    "key": "gmusic",
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1502,
+   "count": 1503,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2754,
+   "count": 2887,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1563,
+   "count": 1577,
    "errors": 0,
    "down": ""
   },
@@ -100,15 +100,15 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "vinylrecords",
    "name": "大韜黑膠",
    "type": "唱片行",
    "home": "https://vinylrecords.com.tw/",
-   "count": 818,
+   "count": 820,
    "errors": 0,
    "down": ""
   },
@@ -126,26 +126,26 @@
    "name": "animate 台灣",
    "type": "書店電商",
    "home": "https://www.animate-onlineshop.com.tw/",
-   "count": 26,
+   "count": 25,
    "errors": 0,
    "down": ""
   }
  ],
  "status": {
-  "預購": 393,
-  "現貨": 5935,
-  "可訂購": 626,
-  "待確認": 16,
-  "缺貨": 2289
+  "預購": 391,
+  "現貨": 6092,
+  "可訂購": 630,
+  "待確認": 22,
+  "缺貨": 2273
  },
  "stale": 0,
  "formats": {
-  "vinyl": 7271,
-  "7inch": 179,
-  "cd": 1580,
-  "cassette": 229
+  "vinyl": 7397,
+  "7inch": 183,
+  "cd": 1600,
+  "cassette": 228
  },
- "verified": 9248,
+ "verified": 9394,
  "franchises": [
   "11只貓",
   "AKIRA",
@@ -297,7 +297,6 @@
   "斬！赤紅之瞳",
   "斯普拉遁",
   "新世紀福音戰士",
-  "新巨人之星II",
   "新海誠",
   "明日之丈",
   "星之卡比",
