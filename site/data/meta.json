@@ -1,8 +1,8 @@
 {
- "generated": "2027-01-02 09:42",
- "seconds": 402,
- "total": 9408,
- "news": 290,
+ "generated": "2027-01-02 10:40",
+ "seconds": 1489,
+ "total": 9497,
+ "news": 288,
  "sources": [
   {
    "key": "eslite",
@@ -72,7 +72,7 @@
    "name": "宇宙唱片",
    "type": "唱片行",
    "home": "https://www.cosmicmusicrecord.com/",
-   "count": 1503,
+   "count": 1504,
    "errors": 0,
    "down": ""
   },
@@ -81,7 +81,7 @@
    "name": "露天拍賣",
    "type": "拍賣",
    "home": "https://www.ruten.com.tw/",
-   "count": 2887,
+   "count": 3082,
    "errors": 0,
    "down": ""
   },
@@ -90,7 +90,7 @@
    "name": "Yahoo 拍賣",
    "type": "拍賣",
    "home": "https://tw.bid.yahoo.com/",
-   "count": 1577,
+   "count": 1469,
    "errors": 0,
    "down": ""
   },
@@ -100,15 +100,15 @@
    "type": "拍賣",
    "home": "https://www.myacg.com.tw/",
    "count": 28,
-   "errors": 0,
-   "down": ""
+   "errors": 6,
+   "down": "連續 6 次連線失敗（可能封鎖海外連線）"
   },
   {
    "key": "vinylrecords",
    "name": "大韜黑膠",
    "type": "唱片行",
    "home": "https://vinylrecords.com.tw/",
-   "count": 820,
+   "count": 821,
    "errors": 0,
    "down": ""
   },
@@ -132,20 +132,20 @@
   }
  ],
  "status": {
-  "預購": 391,
-  "現貨": 6092,
-  "可訂購": 630,
-  "待確認": 22,
-  "缺貨": 2273
+  "預購": 395,
+  "現貨": 6172,
+  "可訂購": 631,
+  "待確認": 23,
+  "缺貨": 2276
  },
  "stale": 0,
  "formats": {
-  "vinyl": 7397,
+  "vinyl": 7483,
   "7inch": 183,
-  "cd": 1600,
-  "cassette": 228
+  "cd": 1596,
+  "cassette": 235
  },
- "verified": 9394,
+ "verified": 9497,
  "franchises": [
   "11只貓",
   "AKIRA",
@@ -207,6 +207,7 @@
   "勇者鬥惡龍",
   "動物森友會",
   "千年女優",
+  "千年女王",
   "古見同學是溝通魯蛇",
   "吉伊卡哇",
   "吉卜力",
@@ -407,7 +408,6 @@
   "藍色恐懼",
   "藍色時期",
   "藥師少女的獨語",
-  "蜂蜜與四葉草",
   "蠟筆小新",
   "血界戰線",
   "言語如汽水般湧現",
